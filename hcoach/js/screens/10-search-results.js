@@ -85,8 +85,42 @@ function renderFiltersHtml() {
   `;
 }
 
+/** Loading, error and "nothing to show" states of a search; '' when there are trips to list. */
+function renderSearchStatusHtml() {
+  const box = (iconName, title, text, actions) => `
+    <div class="card p-6" style="text-align:center;padding:56px 20px;">
+      <div class="text-muted mb-3">${icon(iconName, 40)}</div>
+      <h3 class="font-bold mb-2">${title}</h3>
+      <p class="text-sm text-muted mb-4">${text}</p>
+      <div class="flex gap-3" style="justify-content:center;flex-wrap:wrap;">${actions}</div>
+    </div>`;
+  const from = escapeHtml(state.query.from), to = escapeHtml(state.query.to);
+
+  if (state.tripsLoading) {
+    return box('clock', 'Finding trips…', `${from} → ${to} on ${formatDateEN(state.query.date)}`, '');
+  }
+  if (state.tripsError) {
+    return box('alertCircle', "Couldn't load trips", escapeHtml(state.tripsError),
+      `<button type="button" class="btn btn-navy" onclick="retrySearch()">Try again</button>`);
+  }
+  if (state.tripsNotice === 'not-served') {
+    return box('mapPin', "We don't run this route yet",
+      `H Coach doesn't have coaches from ${from} to ${to}. Our routes connect Ho Chi Minh City with 12 cities.`,
+      `<button type="button" class="btn btn-navy" onclick="openRoutes()">See our routes</button>`);
+  }
+  if (state.trips.length === 0) {
+    return box('calendar', 'No departures left on this day',
+      `There are no more trips from ${from} to ${to} on ${formatDateEN(state.query.date)}.`,
+      `<button type="button" class="btn btn-navy" onclick="shiftSearchDate(1)">Try the next day ${icon('chevronRight', 14)}</button>`);
+  }
+  return '';
+}
+
 function renderTripListHtml(list) {
   const badgeCls = { 'Seater': 'badge-gray', 'Sleeper': 'badge-navy', 'VIP Limousine': 'badge-orange' };
+
+  const status = renderSearchStatusHtml();
+  if (status) return status;
 
   if (list.length === 0) {
     return `
@@ -166,6 +200,7 @@ function renderTripListHtml(list) {
               <div class="text-muted flex items-center gap-2">${icon('mapPin', 14)} ${escapeHtml(t.dropStation)}</div>
             </div>
             <div>
+              ${t.coachPlate ? `<div class="font-bold mb-2">Coach</div><div class="text-muted mb-3">${escapeHtml(t.coachPlate)} · ${t.totalSeats} seats</div>` : ''}
               <div class="font-bold mb-2">Cancellation policy</div>
               <div class="text-muted">Free cancellation up to 24h before departure. 50% refund within 24h.</div>
             </div>
@@ -237,7 +272,7 @@ function renderSearchScreen() {
         </div>
         <span class="text-sm text-muted">· ${formatDateEN(state.query.date)} · ${state.query.passengers} passenger${state.query.passengers > 1 ? 's' : ''}</span>
         <div style="margin-left:auto;" class="flex items-center gap-3">
-          <span class="text-sm text-muted"><strong id="trip-count-text" style="color:var(--ink);">${list.length}</strong> <span id="trip-count-word">${list.length === 1 ? 'trip' : 'trips'}</span> found</span>
+          <span class="text-sm text-muted" style="${state.tripsLoading ? 'visibility:hidden;' : ''}"><strong id="trip-count-text" style="color:var(--ink);">${list.length}</strong> <span id="trip-count-word">${list.length === 1 ? 'trip' : 'trips'}</span> found</span>
           <button type="button" class="btn btn-navy btn-sm mobile-filter-btn" onclick="state.mobileFilterOpen=true; render();">${icon('filter', 13)} Filter</button>
         </div>
       </div>

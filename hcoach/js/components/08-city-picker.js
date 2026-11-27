@@ -1,11 +1,20 @@
 /* =========================================================================
- * 8. ALL 63 VIETNAM PROVINCES DROPDOWN PICKER
+ * 8. CITY PICKER: ONLY THE CITIES H COACH SERVES
+ * -------------------------------------------------------------------------
+ * "From" lists every served city (GET /api/v1/cities); "To" lists only the
+ * cities with a direct route from the chosen "From" (from GET /api/v1/routes),
+ * so every search the box allows has trips. See servedCities() in 03b-api.js.
  * ========================================================================= */
+function cityOptionsFor(field) {
+  return field === 'to' ? destinationsFrom(state.query.from) : servedCities();
+}
+
 function renderCityOptions(field, searchText) {
   const exclude = field === 'from' ? state.query.to : state.query.from;
   const current = state.query[field];
   const kw = normalizeSearch(searchText);
-  const avail = ALL_PROVINCES_VN.filter(c => c !== exclude);
+  // "From" keeps every served city (choosing the current "To" just swaps the pair round).
+  const avail = cityOptionsFor(field).filter(c => field === 'from' || c !== exclude);
 
   const renderRow = (city) => `
     <button type="button" class="city-opt ${city === current ? 'active' : ''}" onclick="selectCity('${field}', '${escapeHtml(city)}')">
@@ -15,23 +24,25 @@ function renderCityOptions(field, searchText) {
   `;
 
   if (kw) {
+    // Matches the English name, the Vietnamese name (with or without accents) and common aliases.
     const list = avail.filter(c => {
-      const hay = normalizeSearch(c + ' ' + (CITY_SEARCH_ALIASES[c] || ''));
+      const hay = normalizeSearch(c + ' ' + (PROVINCE_TO_CITY[c] || '') + ' ' + (CITY_SEARCH_ALIASES[c] || ''));
       return hay.includes(kw);
     });
     if (!list.length) {
-      return `<div style="padding:20px;text-align:center;" class="text-xs text-muted">No matching Vietnam province or city</div>`;
+      return `<div style="padding:20px;text-align:center;" class="text-xs text-muted">${field === 'to'
+        ? `No coaches from ${escapeHtml(state.query.from)} to that city yet`
+        : "H Coach doesn't serve that city yet"}</div>`;
     }
     return list.map(renderRow).join('');
   }
 
-  const featured = FEATURED_CITIES.filter(c => c !== exclude);
-  const others = avail.filter(c => !FEATURED_CITIES.includes(c));
+  const title = field === 'to'
+    ? `Destinations from ${escapeHtml(state.query.from)} (${avail.length})`
+    : `Cities we serve (${avail.length})`;
   return `
-    <div class="city-group-hdr">Popular Destinations</div>
-    ${featured.map(renderRow).join('')}
-    <div class="city-group-hdr">All 63 Provinces & Cities (A–Z)</div>
-    ${others.map(renderRow).join('')}
+    <div class="city-group-hdr">${title}</div>
+    ${avail.map(renderRow).join('')}
   `;
 }
 
@@ -63,7 +74,7 @@ function renderCityPicker(field, label) {
                 type="text"
                 autocomplete="off"
                 value="${escapeHtml(state.citySearchText)}"
-                placeholder="Search 63 Vietnam provinces..."
+                placeholder="Search ${cityOptionsFor(field).length} cities..."
                 oninput="filterCityDropdown('${field}', this.value)"
               />
             </div>

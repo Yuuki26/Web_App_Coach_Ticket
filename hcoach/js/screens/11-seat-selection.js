@@ -5,8 +5,12 @@ function renderSeatScreen() {
   const trip = state.selectedTrip;
   if (!trip) return '';
   const pax = state.query.passengers;
-  const seats = generateSeats(state.activeDeck);
-  const total = trip.price * state.selectedSeats.length;
+  const map = state.seatMap;
+  const real = !!trip.apiId;
+  if (real && !map) return renderSeatMapStatus(trip);
+  const rowCount = real ? map.rows : 11;
+  const seats = real ? realSeats(map) : generateSeats(state.activeDeck);
+  const total = seatsSubtotal(trip, state.selectedSeats);
 
   const seatBtn = (s) => {
     const code = `${state.activeDeck === 'upper' ? 'U' : ''}${s.id}`;
@@ -15,7 +19,7 @@ function renderSeatScreen() {
     return `<button type="button" class="seat-btn ${cls}" ${s.status === 'booked' ? 'disabled' : `onclick="toggleSeat('${code}')"`} title="Seat ${code}">${s.col}</button>`;
   };
 
-  const rowsHtml = Array.from({ length: 11 }, (_, i) => i + 1).map(row => {
+  const rowsHtml = Array.from({ length: rowCount }, (_, i) => i + 1).map(row => {
     const rs = seats.filter(s => s.row === row);
     return `
       <div class="flex items-center gap-2 mb-2">
@@ -54,7 +58,7 @@ function renderSeatScreen() {
           <span class="flex items-center gap-2"><span style="width:18px;height:18px;border-radius:5px;border:1px solid var(--border);background:#fff;display:inline-block;"></span> Available</span>
           <span class="flex items-center gap-2"><span style="width:18px;height:18px;border-radius:5px;background:var(--navy);display:inline-block;"></span> Selected</span>
           <span class="flex items-center gap-2"><span style="width:18px;height:18px;border-radius:5px;background:#F1F5F9;border:1px solid var(--border);display:inline-block;"></span> Booked</span>
-          <span class="flex items-center gap-2"><span style="width:18px;height:18px;border-radius:5px;border:2px solid var(--success);background:#fff;display:inline-block;"></span> Extra legroom</span>
+          <span class="flex items-center gap-2"><span style="width:18px;height:18px;border-radius:5px;border:2px solid var(--success);background:#fff;display:inline-block;"></span> Extra legroom${real ? ` (+${formatVND(map.legroomSurcharge)})` : ''}</span>
         </div>
 
         <div style="overflow-x:auto;display:flex;justify-content:center;">
@@ -105,7 +109,7 @@ function renderSeatScreen() {
             <span style="font-size:1.4rem;font-weight:800;color:var(--orange);">${state.selectedSeats.length ? formatVND(total) : '—'}</span>
           </div>
 
-          <button type="button" class="btn btn-primary btn-lg btn-full" ${state.selectedSeats.length !== pax ? 'disabled' : ''} onclick="navigate('passenger')">
+          <button type="button" class="btn btn-primary btn-lg btn-full" ${state.selectedSeats.length !== pax ? 'disabled' : ''} onclick="goToPassenger()">
             Continue ${icon('arrowRight', 16)}
           </button>
         </div>
@@ -117,9 +121,47 @@ function renderSeatScreen() {
         <div class="text-xs text-muted">${state.selectedSeats.length}/${pax} seat${pax > 1 ? 's' : ''}</div>
         <div class="font-extrabold text-orange" style="font-size:1.1rem;">${state.selectedSeats.length ? formatVND(total) : '—'}</div>
       </div>
-      <button type="button" class="btn btn-primary" style="flex:1;" ${state.selectedSeats.length !== pax ? 'disabled' : ''} onclick="navigate('passenger')">
+      <button type="button" class="btn btn-primary" style="flex:1;" ${state.selectedSeats.length !== pax ? 'disabled' : ''} onclick="goToPassenger()">
         Continue ${icon('arrowRight', 15)}
       </button>
+    </div>
+  `;
+}
+
+/** Seats of a real coach: every row × A–D, sold seats booked, rows 1–2 with extra legroom. */
+function realSeats(map) {
+  const booked = new Set(map.bookedSeats);
+  const res = [];
+  for (let r = 1; r <= map.rows; r++) {
+    for (const c of map.columns) {
+      const id = `${r}${c}`;
+      res.push({ id, row: r, col: c, status: booked.has(id) ? 'booked' : r <= map.legroomRows ? 'legroom' : 'available' });
+    }
+  }
+  return res;
+}
+
+/** While the seat plan loads, or if it couldn't be loaded. */
+function renderSeatMapStatus(trip) {
+  return `
+    <div style="background:#fff;border-bottom:1px solid var(--border);padding:14px 0;">
+      <div class="container flex items-center gap-4">
+        <button type="button" style="padding:8px;color:var(--muted);" onclick="navigate('search')">${icon('arrowLeft', 18)}</button>
+        ${renderStepper(0)}
+      </div>
+    </div>
+    <div class="container" style="padding:32px 16px 48px;">
+      <div class="card p-6" style="text-align:center;padding:56px 20px;">
+        ${state.seatMapError ? `
+          <div class="text-muted mb-3">${icon('alertCircle', 40)}</div>
+          <h3 class="font-bold mb-2">Couldn't load the seat plan</h3>
+          <p class="text-sm text-muted mb-4">${escapeHtml(state.seatMapError)}</p>
+          <button type="button" class="btn btn-navy" onclick="loadSeatMap(${trip.apiId})">Try again</button>
+        ` : `
+          <div class="text-muted mb-3">${icon('clock', 40)}</div>
+          <h3 class="font-bold">Loading seats…</h3>
+        `}
+      </div>
     </div>
   `;
 }

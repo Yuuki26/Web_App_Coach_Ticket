@@ -13,7 +13,7 @@ function renderConfirmationScreen() {
             ${icon('check', 34)}
           </div>
           <h1 style="font-size:1.55rem;font-weight:800;">Booking confirmed!</h1>
-          <p class="text-sm text-muted mt-2">Your e-ticket has been sent to <strong>${escapeHtml(b.email)}</strong></p>
+          <p class="text-sm text-muted mt-2">Keep your booking code. With <strong>${escapeHtml(b.email)}</strong> it finds this booking in My Trips.</p>
         </div>
 
         <div class="card" style="overflow:hidden;margin-bottom:18px;">

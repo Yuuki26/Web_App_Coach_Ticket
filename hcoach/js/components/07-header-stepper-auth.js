@@ -13,7 +13,8 @@ function renderHeader() {
 
         <nav class="nav-links">
           <a href="search.html" class="nav-link" onclick="executeSearch(event)">${icon('bus', 16)} Book Tickets</a>
-          <a href="index.html#popular-routes" class="nav-link" onclick="scrollToEl('popular-routes', event)">${icon('mapPin', 16)} Routes</a>
+          <a href="routes.html" class="nav-link ${state.screen === 'routes' ? 'active' : ''}">${icon('mapPin', 16)} Routes</a>
+          <a href="citybus.html" class="nav-link ${state.screen === 'citybus' ? 'active' : ''}">${icon('bus', 16)} City Bus</a>
           <a href="index.html#deals-section" class="nav-link" onclick="scrollToEl('deals-section', event)">${icon('tag', 16)} Deals</a>
           <a href="index.html#footer-section" class="nav-link" onclick="scrollToEl('footer-section', event)">${icon('headphones', 16)} Help</a>
         </nav>
@@ -41,7 +42,8 @@ function renderHeader() {
       ${state.mobileMenuOpen ? `
         <div class="mobile-drawer">
           <a href="search.html" class="mobile-drawer-link" onclick="state.mobileMenuOpen=false; executeSearch(event);">${icon('bus', 16)} Book Tickets</a>
-          <a href="index.html#popular-routes" class="mobile-drawer-link" onclick="state.mobileMenuOpen=false; scrollToEl('popular-routes', event);">${icon('mapPin', 16)} Routes</a>
+          <a href="routes.html" class="mobile-drawer-link">${icon('mapPin', 16)} Routes</a>
+          <a href="citybus.html" class="mobile-drawer-link">${icon('bus', 16)} City Bus</a>
           <a href="index.html#deals-section" class="mobile-drawer-link" onclick="state.mobileMenuOpen=false; scrollToEl('deals-section', event);">${icon('tag', 16)} Deals</a>
           <a href="index.html#footer-section" class="mobile-drawer-link" onclick="state.mobileMenuOpen=false; scrollToEl('footer-section', event);">${icon('headphones', 16)} Help</a>
           <a href="trips.html" class="mobile-drawer-link" onclick="state.mobileMenuOpen=false; saveState();">${icon('ticket', 16)} My Trips</a>

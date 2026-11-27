@@ -10,7 +10,7 @@ function renderHomeScreen() {
   ];
 
   const steps = [
-    { ic: 'search', title: 'Search your trip', desc: 'Enter your Vietnam route across 63 provinces, departure date, and passenger count.' },
+    { ic: 'search', title: 'Search your trip', desc: `Pick your route between the ${servedCities().length} cities we serve, a departure date, and passenger count.` },
     { ic: 'users', title: 'Choose your seat', desc: 'Pick your preferred berth or recliner on the interactive lower or upper deck seat map.' },
     { ic: 'checkCircle', title: 'Pay and go', desc: 'Pay securely via Card, MoMo, ZaloPay, VietQR, or Apple/Google Pay for an instant QR ticket.' }
   ];
@@ -28,12 +28,12 @@ function renderHomeScreen() {
             Book your Vietnam coach<br/>ticket in <span style="color:var(--orange);">60 seconds</span>
           </h1>
           <p class="hero-desc">
-            Fast, affordable intercity travel across all 63 provinces on verified, premium Vietnamese coach & limousine operators. Instant QR e-tickets, flexible cancellation.
+            Fast, affordable intercity travel between Ho Chi Minh City and ${servedCities().length - 1} destinations on verified, premium Vietnamese coach & limousine operators. Instant QR e-tickets, flexible cancellation.
           </p>
           <div class="hero-stats">
             <div>
-              <div class="hero-stat-val">63</div>
-              <div class="hero-stat-lbl">Provinces</div>
+              <div class="hero-stat-val">${servedCities().length}</div>
+              <div class="hero-stat-lbl">Cities served</div>
             </div>
             <div class="hero-stat-div"></div>
             <div>
@@ -66,14 +66,14 @@ function renderHomeScreen() {
               <label class="field-label-muted">Departure</label>
               <div class="date-input-box">
                 <span class="text-navy">${icon('calendar', 14)}</span>
-                <input type="date" value="${state.query.date}" onchange="state.query.date=this.value; saveState();"/>
+                <input type="date" min="${getTodayDate()}" value="${state.query.date}" onchange="state.query.date=this.value; saveState();"/>
               </div>
             </div>
             <div>
               <label class="field-label-muted">Return (optional)</label>
               <div class="date-input-box">
                 <span class="text-muted">${icon('calendar', 14)}</span>
-                <input type="date" value="${state.query.returnDate}" onchange="state.query.returnDate=this.value; saveState();" style="color:var(--muted);"/>
+                <input type="date" min="${state.query.date || getTodayDate()}" value="${state.query.returnDate}" onchange="state.query.returnDate=this.value; saveState();" style="color:var(--muted);"/>
               </div>
             </div>
             <div class="pax-col">
@@ -102,10 +102,10 @@ function renderHomeScreen() {
         <div class="section-hdr">
           <div>
             <h2 class="section-title">Popular routes in Vietnam</h2>
-            <p class="section-sub">Thousands of daily departures on Vietnam’s most-traveled corridors</p>
+            <p class="section-sub">Our busiest coach routes from Ho Chi Minh City, with today's lowest fares</p>
           </div>
-          <button type="button" class="btn btn-outline btn-sm" onclick="executeSearch()">
-            View all ${icon('chevronRight', 14)}
+          <button type="button" class="btn btn-outline btn-sm" onclick="openRoutes()">
+            View all routes ${icon('chevronRight', 14)}
           </button>
         </div>
 
@@ -324,7 +324,7 @@ function renderHomeScreen() {
           <div>
             <h4 class="font-bold text-sm mb-3">Company</h4>
             <ul class="footer-links">
-              <li><a href="javascript:void(0)" onclick="showToast('H Coach connects all 63 provinces across Vietnam.', 'info')">About us</a></li>
+              <li><a href="javascript:void(0)" onclick="showToast('H Coach connects Ho Chi Minh City with ${servedCities().length - 1} destinations across Vietnam.', 'info')">About us</a></li>
               <li><a href="javascript:void(0)">Careers</a></li>
               <li><a href="javascript:void(0)">Press</a></li>
               <li><a href="javascript:void(0)">Travel blog</a></li>

@@ -83,7 +83,7 @@ function renderCoachIllustration() {
     }).join('');
 
     return `
-      <g>
+      <g class="coach-wheel">
         <!-- Outer tire -->
         <circle cx="${cx}" cy="${cy}" r="33" fill="#0F172A"/>
         <circle cx="${cx}" cy="${cy}" r="27" fill="#1E293B"/>
@@ -98,10 +98,95 @@ function renderCoachIllustration() {
     `;
   };
 
+  // Hiệu ứng "xe chạy vào" chỉ chạy lần đầu; các lần render() sau giữ nguyên pha animation
+  // (dùng animation-delay âm theo thời gian thực) để xe không bị giật mỗi khi bấm nút.
+  const playIntro = !window.__coachIntroDone;
+  window.__coachIntroDone = true;
+  const phase = (-(performance.now() / 1000)).toFixed(3) + 's';
+
   const bodyPath = 'M 64 82 L 494 82 C 516 82 531 94 538 118 L 552 174 C 556 188 557 204 555 224 C 554 236 546 244 534 244 L 62 244 C 52 244 46 237 46 226 L 46 102 C 46 90 54 82 64 82 Z';
 
   return `
-    <svg viewBox="0 0 600 320" fill="none" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;overflow:visible;" aria-label="H Coach Vietnam luxury intercity bus illustration">
+    <svg viewBox="0 0 600 320" fill="none" xmlns="http://www.w3.org/2000/svg" class="coach-svg${playIntro ? ' coach-intro' : ''}" style="width:100%;height:auto;overflow:visible;--coach-t:${phase};" aria-label="H Coach Vietnam luxury intercity bus illustration">
+      <style>
+        /* ---------- Hiệu ứng xe chạy (banner trang chủ) ----------
+         * --coach-t: delay âm do JS gán để các vòng lặp không bị giật khi render() vẽ lại trang.
+         */
+        .coach-svg .coach-wheel {
+          transform-box: fill-box;
+          transform-origin: center;
+          animation: coachWheelSpin 0.7s linear infinite;
+          animation-delay: var(--coach-t, 0s);
+        }
+
+        .coach-svg .coach-body {
+          animation: coachBounce 0.55s ease-in-out infinite;
+          animation-delay: var(--coach-t, 0s);
+        }
+
+        .coach-svg .coach-shadow {
+          transform-box: fill-box;
+          transform-origin: center;
+          animation: coachShadow 0.55s ease-in-out infinite;
+          animation-delay: var(--coach-t, 0s);
+        }
+
+        .coach-svg .coach-beam {
+          animation: coachBeam 1.6s ease-in-out infinite;
+          animation-delay: var(--coach-t, 0s);
+        }
+
+        .coach-svg .coach-road {
+          animation: coachRoad 0.45s linear infinite;
+          animation-delay: var(--coach-t, 0s);
+        }
+
+        .coach-svg .coach-speed line {
+          opacity: 0;
+          animation: coachSpeed 0.9s ease-out infinite;
+        }
+        .coach-svg .coach-speed line:nth-child(1) { animation-delay: 0s; }
+        .coach-svg .coach-speed line:nth-child(2) { animation-delay: 0.3s; }
+        .coach-svg .coach-speed line:nth-child(3) { animation-delay: 0.55s; }
+        .coach-svg .coach-speed line:nth-child(4) { animation-delay: 0.15s; }
+
+        /* Xe chạy từ trái vào khi mở trang lần đầu */
+        .coach-svg.coach-intro .coach-vehicle {
+          animation: coachDriveIn 1.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+
+        @keyframes coachWheelSpin { to { transform: rotate(360deg); } }
+
+        @keyframes coachBounce {
+          0%, 100% { transform: translateY(0); }
+          50%      { transform: translateY(-2.5px); }
+        }
+
+        @keyframes coachShadow {
+          0%, 100% { transform: scaleX(1);    opacity: 1; }
+          50%      { transform: scaleX(0.97); opacity: 0.85; }
+        }
+
+        @keyframes coachBeam {
+          0%, 100% { opacity: 1; }
+          50%      { opacity: 0.6; }
+        }
+
+        /* 56 = 30 + 26 (một chu kỳ stroke-dasharray) */
+        @keyframes coachRoad { to { stroke-dashoffset: 56; } }
+
+        @keyframes coachSpeed {
+          0%   { opacity: 0;    transform: translateX(14px); }
+          30%  { opacity: 0.45; }
+          100% { opacity: 0;    transform: translateX(-46px); }
+        }
+
+        @keyframes coachDriveIn {
+          0%   { opacity: 0; transform: translateX(-380px); }
+          60%  { opacity: 1; }
+          100% { opacity: 1; transform: translateX(0); }
+        }
+      </style>
       <defs>
         <linearGradient id="coach-body-grad" x1="0" y1="80" x2="0" y2="245" gradientUnits="userSpaceOnUse">
           <stop offset="0%" stop-color="#FFFFFF"/>
@@ -122,17 +207,39 @@ function renderCoachIllustration() {
           <stop offset="80%" stop-color="#FF8C38"/>
           <stop offset="100%" stop-color="#F97316"/>
         </linearGradient>
+        <linearGradient id="coach-road-grad" x1="-40" y1="0" x2="640" y2="0" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0"/>
+          <stop offset="25%" stop-color="#FFFFFF" stop-opacity="0.28"/>
+          <stop offset="75%" stop-color="#FFFFFF" stop-opacity="0.28"/>
+          <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+        </linearGradient>
         <clipPath id="coach-body-clip">
           <path d="${bodyPath}"/>
         </clipPath>
       </defs>
 
-      <!-- Soft Ground Shadow (entire wheels & shadow well inside 320px height) -->
-      <ellipse cx="302" cy="280" rx="248" ry="12" fill="rgba(4, 18, 36, 0.36)"/>
-      <ellipse cx="302" cy="279" rx="210" ry="6" fill="rgba(4, 18, 36, 0.22)"/>
+      <!-- Vạch kẻ đường chạy lùi về sau (tạo cảm giác xe đang chạy) -->
+      <line class="coach-road" x1="-40" y1="300" x2="640" y2="300" stroke="url(#coach-road-grad)" stroke-width="4" stroke-linecap="round" stroke-dasharray="30 26"/>
 
+      <g class="coach-vehicle">
+      <!-- Vệt gió phía sau xe -->
+      <g class="coach-speed" stroke="#FFFFFF" stroke-linecap="round">
+        <line x1="-10" y1="118" x2="34" y2="118" stroke-width="3"/>
+        <line x1="-34" y1="152" x2="30" y2="152" stroke-width="2.4"/>
+        <line x1="-4" y1="186" x2="36" y2="186" stroke-width="3"/>
+        <line x1="-26" y1="222" x2="30" y2="222" stroke-width="2.2"/>
+      </g>
+
+      <!-- Soft Ground Shadow (entire wheels & shadow well inside 320px height) -->
+      <g class="coach-shadow">
+        <ellipse cx="302" cy="280" rx="248" ry="12" fill="rgba(4, 18, 36, 0.36)"/>
+        <ellipse cx="302" cy="279" rx="210" ry="6" fill="rgba(4, 18, 36, 0.22)"/>
+      </g>
+
+      <!-- Thân xe: nhún nhẹ lên xuống như đang chạy trên đường -->
+      <g class="coach-body">
       <!-- Soft LED Headlight Glow Cone -->
-      <polygon points="548,205 596,194 596,238 548,223" fill="url(#coach-beam)"/>
+      <polygon class="coach-beam" points="548,205 596,194 596,238 548,223" fill="url(#coach-beam)"/>
 
       <!-- Rooftop Aerodynamic AC Unit -->
       <path d="M 192 82 L 204 66 C 208 62 214 61 222 61 L 348 61 C 362 61 374 68 384 82 Z" fill="#E2E8F0"/>
@@ -230,10 +337,12 @@ function renderCoachIllustration() {
       <!-- Wheel Arches (Recessed Dark Wells) -->
       <path d="M 110 245 A 40 40 0 0 1 190 245 Z" fill="#06192E"/>
       <path d="M 392 245 A 40 40 0 0 1 472 245 Z" fill="#06192E"/>
+      </g>
 
-      <!-- Detailed Multi-Spoke Alloy Wheels -->
+      <!-- Detailed Multi-Spoke Alloy Wheels (quay tròn) -->
       ${renderAlloyWheel(150, 245)}
       ${renderAlloyWheel(432, 245)}
+      </g>
     </svg>
   `;
 }

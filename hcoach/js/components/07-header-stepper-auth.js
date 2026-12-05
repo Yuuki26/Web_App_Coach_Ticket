@@ -1,27 +1,38 @@
 /* =========================================================================
- * 7. HEADER, STEPPER & AUTH MODAL (MULTI-PAGE LINKS)
+ * 7. HEADER, STEPPER & AUTH MODAL
  * ========================================================================= */
 function renderHeader() {
   const isHome = state.screen === 'home';
+  // Pha animation theo thời gian thực -> hiệu ứng nút Deals không bị khởi động lại mỗi lần render().
+  const fxPhase = (-(performance.now() / 1000)).toFixed(3) + 's';
   return `
     <header class="header ${isHome ? 'header-navy' : 'header-white'}">
       <div class="container header-inner">
-        <a href="index.html" class="brand-btn" onclick="saveState()">
+        <button type="button" class="brand-btn" onclick="navigate('home')">
           <span class="brand-badge">H</span>
           <span class="brand-text">Coach</span>
-        </a>
+        </button>
 
         <nav class="nav-links">
-          <a href="search.html" class="nav-link" onclick="executeSearch(event)">${icon('bus', 16)} Book Tickets</a>
-          <a href="index.html#popular-routes" class="nav-link" onclick="scrollToEl('popular-routes', event)">${icon('mapPin', 16)} Routes</a>
-          <a href="index.html#deals-section" class="nav-link" onclick="scrollToEl('deals-section', event)">${icon('tag', 16)} Deals</a>
-          <a href="index.html#footer-section" class="nav-link" onclick="scrollToEl('footer-section', event)">${icon('headphones', 16)} Help</a>
+          <button type="button" class="nav-link nav-fx nav-fx--book" style="--fx-t:${fxPhase};" onclick="executeSearch()">
+            <span class="nav-fx-icon">${icon('bus', 16)}</span> Book Tickets
+          </button>
+          <button type="button" class="nav-link nav-fx nav-fx--routes" style="--fx-t:${fxPhase};" onclick="scrollToEl('popular-routes')">
+            <span class="nav-fx-icon">${icon('mapPin', 16)}</span> Routes
+          </button>
+          <button type="button" class="nav-link nav-deals" style="--fx-t:${fxPhase};" onclick="scrollToEl('deals-section')">
+            <span class="nav-deals-icon">${icon('tag', 16)}</span> Deals
+            <span class="nav-deals-hot">HOT</span>
+          </button>
+          <button type="button" class="nav-link nav-fx nav-fx--help" style="--fx-t:${fxPhase};" onclick="navigatePage('help')">
+            <span class="nav-fx-icon">${icon('headphones', 16)}<span class="nav-fx-live" aria-hidden="true"></span></span> Help
+          </button>
         </nav>
 
         <div class="nav-actions">
-          <a href="trips.html" class="nav-link" onclick="saveState()">
+          <button type="button" class="nav-link" onclick="navigate('trips')">
             ${icon('ticket', 16)} My Trips
-          </a>
+          </button>
           ${state.authUser ? `
             <button type="button" class="btn btn-sm ${isHome ? 'btn-primary' : 'btn-outline'}" onclick="logoutUser()" title="Click to log out">
               ${icon('user', 16)} ${escapeHtml(state.authUser.name)}
@@ -31,8 +42,10 @@ function renderHeader() {
               ${icon('user', 16)} Log in / Sign up
             </button>
           `}
+          ${renderLangButton()}
         </div>
 
+        ${renderLangButton('lang-btn--mobile')}
         <button type="button" class="mobile-menu-btn" aria-label="Menu" onclick="state.mobileMenuOpen=!state.mobileMenuOpen; render();">
           ${icon(state.mobileMenuOpen ? 'x' : 'menu', 22)}
         </button>
@@ -40,11 +53,12 @@ function renderHeader() {
 
       ${state.mobileMenuOpen ? `
         <div class="mobile-drawer">
-          <a href="search.html" class="mobile-drawer-link" onclick="state.mobileMenuOpen=false; executeSearch(event);">${icon('bus', 16)} Book Tickets</a>
-          <a href="index.html#popular-routes" class="mobile-drawer-link" onclick="state.mobileMenuOpen=false; scrollToEl('popular-routes', event);">${icon('mapPin', 16)} Routes</a>
-          <a href="index.html#deals-section" class="mobile-drawer-link" onclick="state.mobileMenuOpen=false; scrollToEl('deals-section', event);">${icon('tag', 16)} Deals</a>
-          <a href="index.html#footer-section" class="mobile-drawer-link" onclick="state.mobileMenuOpen=false; scrollToEl('footer-section', event);">${icon('headphones', 16)} Help</a>
-          <a href="trips.html" class="mobile-drawer-link" onclick="state.mobileMenuOpen=false; saveState();">${icon('ticket', 16)} My Trips</a>
+          <button type="button" class="mobile-drawer-link" onclick="state.mobileMenuOpen=false; executeSearch();">${icon('bus', 16)} Book Tickets</button>
+          <button type="button" class="mobile-drawer-link" onclick="state.mobileMenuOpen=false; scrollToEl('popular-routes');">${icon('mapPin', 16)} Routes</button>
+          <button type="button" class="mobile-drawer-link" onclick="state.mobileMenuOpen=false; scrollToEl('deals-section');">${icon('tag', 16)} Deals <span class="nav-deals-hot nav-deals-hot--inline">HOT</span></button>
+          <button type="button" class="mobile-drawer-link" onclick="state.mobileMenuOpen=false; navigatePage('help');">${icon('headphones', 16)} Help</button>
+          <button type="button" class="mobile-drawer-link" onclick="state.mobileMenuOpen=false; navigate('trips');">${icon('ticket', 16)} My Trips</button>
+          <button type="button" class="mobile-drawer-link" onclick="openLangModal(event)">${icon('globe', 16)} Language <span class="drawer-lang" data-no-i18n>${state.lang === 'vi' ? 'Tiếng Việt' : 'English'}</span></button>
           <div class="mt-2">
             ${state.authUser ? `
               <button type="button" class="btn btn-outline btn-full" onclick="state.mobileMenuOpen=false; logoutUser();">${icon('user', 16)} Log out (${escapeHtml(state.authUser.name)})</button>

@@ -21,35 +21,36 @@ function getPricePercent(val) {
 }
 
 function renderFiltersHtml() {
-  const busTypes = ['Seater', 'Sleeper', 'VIP Limousine'];
+  const busTypes = [['Seater', 'users'], ['Sleeper', 'bus'], ['VIP Limousine', 'zap']];
   const pct = getPricePercent(state.filterMaxPrice);
   const hasActiveFilter = state.filterBusTypes.length > 0 || state.filterAmenities.length > 0 || state.filterMaxPrice < 800000;
 
   return `
-    <div class="card p-5 flex flex-col gap-4">
-      <div>
-        <h3 class="font-bold text-sm mb-3">Bus type</h3>
-        <div class="flex flex-col gap-2">
-          ${busTypes.map(bt => {
+    <div class="flt-card">
+      <div class="flt-sec">
+        <h3 class="flt-h"><span>${icon('bus', 14)}</span> Bus type</h3>
+        <div class="flt-types">
+          ${busTypes.map(([bt, ic]) => {
             const chk = state.filterBusTypes.includes(bt);
             return `
-              <div class="check-row" onclick="toggleBusType('${bt}')">
-                <span class="check-box ${chk ? 'checked' : ''}">${chk ? icon('check', 11) : ''}</span>
+              <button type="button" class="flt-type ${chk ? 'on' : ''}" onclick="toggleBusType('${bt}')">
+                <span class="flt-type-ic">${icon(ic, 16)}</span>
                 <span>${bt}</span>
-              </div>
+                <span class="flt-type-check">${icon('check', 11)}</span>
+              </button>
             `;
           }).join('')}
         </div>
       </div>
 
-      <div style="border-top:1px solid var(--border);padding-top:16px;">
-        <div class="flex items-center justify-between mb-2">
-          <h3 class="font-bold text-sm">Max price</h3>
-          <strong class="text-sm text-orange js-max-price-value">${formatVND(state.filterMaxPrice)}</strong>
+      <div class="flt-sec">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="flt-h" style="margin:0;"><span>${icon('wallet', 14)}</span> Max price</h3>
+          <strong class="flt-price js-max-price-value">${formatVND(state.filterMaxPrice)}</strong>
         </div>
         <input
           type="range"
-          class="price-slider"
+          class="price-slider flt-slider"
           min="100000"
           max="800000"
           step="5000"
@@ -63,115 +64,110 @@ function renderFiltersHtml() {
         </div>
       </div>
 
-      <div style="border-top:1px solid var(--border);padding-top:16px;">
-        <h3 class="font-bold text-sm mb-3">Amenities</h3>
+      <div class="flt-sec">
+        <h3 class="flt-h"><span>${icon('sliders', 14)}</span> Amenities</h3>
         <div class="flex flex-col gap-2">
           ${Object.keys(AMENITIES).map(k => {
             const chk = state.filterAmenities.includes(k);
             return `
-              <div class="check-row" onclick="toggleAmenity('${k}')">
+              <div class="check-row flt-check ${chk ? 'on' : ''}" onclick="toggleAmenity('${k}')">
                 <span class="check-box ${chk ? 'checked' : ''}">${chk ? icon('check', 11) : ''}</span>
-                <span class="flex items-center gap-2"><span class="text-muted">${icon(AMENITIES[k].icon, 13)}</span> ${AMENITIES[k].label}</span>
+                <span class="flex items-center gap-2"><span class="flt-am-ic">${icon(AMENITIES[k].icon, 13)}</span> ${AMENITIES[k].label}</span>
               </div>
             `;
           }).join('')}
         </div>
       </div>
 
-      <button type="button" class="btn btn-outline btn-sm btn-full js-reset-filter-btn" style="display:${hasActiveFilter ? 'inline-flex' : 'none'};" onclick="resetFilters()">
-        Reset filters
+      <button type="button" class="flt-reset js-reset-filter-btn" style="display:${hasActiveFilter ? 'inline-flex' : 'none'};" onclick="resetFilters()">
+        ${icon('x', 13)} Reset filters
       </button>
     </div>
   `;
 }
 
 function renderTripListHtml(list) {
-  const badgeCls = { 'Seater': 'badge-gray', 'Sleeper': 'badge-navy', 'VIP Limousine': 'badge-orange' };
+  const typeCls = { 'Seater': 'trip-type--seat', 'Sleeper': 'trip-type--sleep', 'VIP Limousine': 'trip-type--vip' };
 
   if (list.length === 0) {
     return `
-      <div class="card p-6" style="text-align:center;padding:56px 20px;">
-        <div class="text-muted mb-3">${icon('alertCircle', 40)}</div>
-        <h3 class="font-bold mb-2">No trips found</h3>
-        <p class="text-sm text-muted mb-4">Try adjusting your max price slider or bus type filters.</p>
-        <button type="button" class="btn btn-navy" onclick="resetFilters()">Clear filters</button>
+      <div class="trip-empty">
+        <div class="trip-empty-ic">${icon('search', 30)}</div>
+        <h3>No trips match your filters</h3>
+        <p>Try raising the max price or choosing another bus type.</p>
+        <button type="button" class="btn btn-primary" onclick="resetFilters()">${icon('x', 14)} Clear filters</button>
       </div>
     `;
   }
 
-  return list.map(t => {
+  // Nhãn nổi bật, tính thật từ danh sách đang hiển thị
+  const cheapestId = list.reduce((m, t) => (t.price < m.price ? t : m), list[0]).id;
+  const topRatedId = list.reduce((m, t) => (t.rating > m.rating ? t : m), list[0]).id;
+
+  return list.map((t, i) => {
     const exp = state.expandedTripIds.has(t.id);
+    const low = t.seatsLeft <= 5;
+    const tags = [];
+    if (t.id === cheapestId) tags.push(`<span class="trip-flag trip-flag--price">${icon('tag', 11)} Best price</span>`);
+    if (t.id === topRatedId) tags.push(`<span class="trip-flag trip-flag--rated">★ Top rated</span>`);
     return `
-      <div class="card">
-        <div class="p-5">
-          <div class="trip-card-top">
-            <div class="flex items-center gap-3" style="flex:1.1;min-width:0;">
-              <div style="width:44px;height:44px;border-radius:12px;background:${t.color};color:#fff;font-size:0.8rem;font-weight:900;display:flex;align-items:center;justify-content:center;flex-shrink:0;">${t.initials}</div>
-              <div style="min-width:0;">
-                <div class="font-bold text-sm truncate">${escapeHtml(t.operator)}</div>
-                <div class="flex items-center gap-2 mt-2" style="flex-wrap:wrap;">
-                  ${renderStars(t.rating, t.reviews)}
-                  <span class="badge ${badgeCls[t.busType] || 'badge-navy'}">${t.busType}</span>
-                </div>
+      <article class="trip2 ${exp ? 'open' : ''}" style="--op:${t.color};--i:${i};">
+        <span class="trip2-shine" aria-hidden="true"></span>
+        <div class="trip2-main">
+          <div class="trip2-op">
+            <span class="trip2-avatar">${t.initials}</span>
+            <div style="min-width:0;">
+              ${tags.length ? `<div class="trip2-flags">${tags.join('')}</div>` : ''}
+              <div class="trip2-name truncate">${escapeHtml(t.operator)}</div>
+              <div class="trip2-sub">
+                <span class="trip2-rating">★ ${t.rating} <small>(${t.reviews.toLocaleString('en-US')})</small></span>
+                <span class="trip-type ${typeCls[t.busType] || ''}">${t.busType}</span>
               </div>
-            </div>
-
-            <div class="flex items-center justify-center gap-4" style="flex:1;">
-              <div style="text-align:center;">
-                <div style="font-size:1.2rem;font-weight:800;">${t.departureTime}</div>
-                <div class="text-xs text-muted truncate" style="max-width:118px;">${escapeHtml(t.pickupStation)}</div>
-              </div>
-              <div style="text-align:center;">
-                <div class="text-xs text-muted">${t.duration}</div>
-                <div class="flex items-center gap-2" style="gap:4px;margin-top:4px;">
-                  <span style="width:7px;height:7px;border-radius:50%;border:2px solid var(--navy);"></span>
-                  <span style="width:46px;height:2px;background:rgba(15,76,129,0.28);"></span>
-                  <span style="width:7px;height:7px;border-radius:50%;background:var(--navy);"></span>
-                </div>
-              </div>
-              <div style="text-align:center;">
-                <div style="font-size:1.2rem;font-weight:800;">${t.arrivalTime}</div>
-                <div class="text-xs text-muted truncate" style="max-width:118px;">${escapeHtml(t.dropStation)}</div>
-              </div>
-            </div>
-
-            <div class="flex items-center justify-between gap-4" style="justify-content:flex-end;">
-              <div style="text-align:right;">
-                <div class="text-xs font-bold ${t.seatsLeft <= 5 ? 'text-danger' : 'text-success'}">${t.seatsLeft <= 5 ? `Only ${t.seatsLeft} seats left` : `${t.seatsLeft} seats left`}</div>
-                <div style="font-size:1.35rem;font-weight:800;color:var(--orange);">${formatVND(t.price)}</div>
-                <div class="text-xs text-muted">per person</div>
-              </div>
-              <button type="button" class="btn btn-navy" onclick="selectTrip('${t.id}')">Select Seats</button>
             </div>
           </div>
 
-          <div class="flex items-center justify-between gap-3 mt-4" style="padding-top:14px;border-top:1px solid var(--border);flex-wrap:wrap;">
-            <div class="flex gap-2" style="flex-wrap:wrap;">
-              ${t.amenities.map(k => AMENITIES[k] ? `<span class="text-xs text-muted" style="background:var(--bg);padding:4px 9px;border-radius:8px;display:inline-flex;align-items:center;gap:5px;">${icon(AMENITIES[k].icon, 12)} ${AMENITIES[k].label}</span>` : '').join('')}
+          <div class="trip2-time">
+            <div class="trip2-pt">
+              <b>${t.departureTime}</b>
+              <small class="truncate">${escapeHtml(t.pickupStation)}</small>
             </div>
-            <button type="button" class="text-xs font-bold text-navy flex items-center gap-2" style="gap:4px;" onclick="toggleTripExpand('${t.id}')">
-              ${exp ? 'Less details' : 'More details'} ${icon(exp ? 'chevronUp' : 'chevronDown', 14)}
-            </button>
+            <div class="trip2-line">
+              <span class="trip2-dur">${icon('clock', 11)} ${t.duration}</span>
+              <span class="trip2-track"><i class="trip2-bus">${icon('bus', 11)}</i></span>
+            </div>
+            <div class="trip2-pt trip2-pt--end">
+              <b>${t.arrivalTime}</b>
+              <small class="truncate">${escapeHtml(t.dropStation)}</small>
+            </div>
+          </div>
+
+          <div class="trip2-buy">
+            <div class="trip2-price-box">
+              <span class="trip2-seats ${low ? 'low' : ''}">${low ? `🔥 Only ${t.seatsLeft} seats left` : `${icon('checkCircle', 11)} ${t.seatsLeft} seats left`}</span>
+              <div class="trip2-price">${formatVND(t.price)}</div>
+              <small>per person</small>
+            </div>
+            <button type="button" class="trip2-btn" onclick="selectTrip('${t.id}')">Select Seats ${icon('arrowRight', 15)}</button>
           </div>
         </div>
 
+        <div class="trip2-foot">
+          <div class="trip2-ams">
+            ${t.amenities.map(k => AMENITIES[k] ? `<span>${icon(AMENITIES[k].icon, 12)} ${AMENITIES[k].label}</span>` : '').join('')}
+          </div>
+          <button type="button" class="trip2-more" onclick="toggleTripExpand('${t.id}')">
+            ${exp ? 'Less details' : 'More details'} <span class="trip2-more-ic">${icon('chevronDown', 14)}</span>
+          </button>
+        </div>
+
         ${exp ? `
-          <div style="border-top:1px solid var(--border);background:var(--bg);padding:18px 20px;border-radius:0 0 16px 16px;" class="grid-3 text-sm">
-            <div>
-              <div class="font-bold mb-2">Pickup point</div>
-              <div class="text-muted flex items-center gap-2">${icon('mapPin', 14)} ${escapeHtml(t.pickupStation)}</div>
-            </div>
-            <div>
-              <div class="font-bold mb-2">Drop-off point</div>
-              <div class="text-muted flex items-center gap-2">${icon('mapPin', 14)} ${escapeHtml(t.dropStation)}</div>
-            </div>
-            <div>
-              <div class="font-bold mb-2">Cancellation policy</div>
-              <div class="text-muted">Free cancellation up to 24h before departure. 50% refund within 24h.</div>
-            </div>
+          <div class="trip2-details">
+            <div><span class="trip2-d-ic">${icon('mapPin', 15)}</span><div><b>Pickup point</b><p>${escapeHtml(t.pickupStation)}</p></div></div>
+            <div><span class="trip2-d-ic trip2-d-ic--end">${icon('mapPin', 15)}</span><div><b>Drop-off point</b><p>${escapeHtml(t.dropStation)}</p></div></div>
+            <div><span class="trip2-d-ic trip2-d-ic--ok">${icon('shield', 15)}</span><div><b>Cancellation policy</b><p>Free cancellation up to 24h before departure. 50% refund within 24h.</p></div></div>
           </div>
         ` : ''}
-      </div>
+      </article>
     `;
   }).join('');
 }
@@ -179,7 +175,6 @@ function renderTripListHtml(list) {
 function onPriceSliderInput(el) {
   const val = Number(el.value);
   state.filterMaxPrice = val;
-  saveState();
   const pct = getPricePercent(val);
   const formatted = formatVND(val);
   const hasActiveFilter = state.filterBusTypes.length > 0 || state.filterAmenities.length > 0 || val < 800000;
@@ -227,32 +222,39 @@ function renderSearchScreen() {
   lastRenderedTripKey = list.map(t => t.id).join(',');
 
   return `
-    <div class="sub-bar">
-      <div class="container sub-bar-inner">
-        <button type="button" style="padding:8px;border-radius:10px;color:var(--muted);" onclick="navigate('home')">${icon('arrowLeft', 18)}</button>
-        <div class="flex items-center gap-2 font-bold">
-          <span>${escapeHtml(state.query.from)}</span>
-          <span class="text-orange">${icon('arrowRight', 15)}</span>
-          <span>${escapeHtml(state.query.to)}</span>
+    <section class="sr-hero" style="--fx-t:${(-(performance.now() / 1000)).toFixed(3)}s;">
+      <div class="sr-hero-sky" aria-hidden="true">
+        <span class="pg-hero-glow pg-hero-glow--1"></span>
+        <span class="sr-hero-glow2"></span>
+        ${Array.from({ length: 16 }, (_, k) => `<span class="hero-star" style="left:${(k * 37 + 5) % 100}%;top:${(k * 23 + 9) % 90}%;width:2px;height:2px;--d:${(k * 0.31).toFixed(2)}s;--s:${(2.6 + (k % 4) * 0.6).toFixed(1)}s;"></span>`).join('')}
+      </div>
+      <div class="container sr-hero-inner">
+        <button type="button" class="sr-back" onclick="navigate('home')" title="Back to home">${icon('arrowLeft', 18)}</button>
+        <div class="sr-route">
+          <div class="sr-city"><small>From</small><b>${escapeHtml(state.query.from)}</b></div>
+          <div class="sr-route-line" aria-hidden="true"><i>${icon('bus', 13)}</i></div>
+          <div class="sr-city sr-city--end"><small>To</small><b>${escapeHtml(state.query.to)}</b></div>
         </div>
-        <span class="text-sm text-muted">· ${formatDateEN(state.query.date)} · ${state.query.passengers} passenger${state.query.passengers > 1 ? 's' : ''}</span>
-        <div style="margin-left:auto;" class="flex items-center gap-3">
-          <span class="text-sm text-muted"><strong id="trip-count-text" style="color:var(--ink);">${list.length}</strong> <span id="trip-count-word">${list.length === 1 ? 'trip' : 'trips'}</span> found</span>
-          <button type="button" class="btn btn-navy btn-sm mobile-filter-btn" onclick="state.mobileFilterOpen=true; render();">${icon('filter', 13)} Filter</button>
+        <div class="sr-chips">
+          <span class="sr-chip">${icon('calendar', 13)} ${formatDateEN(state.query.date)}</span>
+          <span class="sr-chip">${icon('users', 13)} ${state.query.passengers} passenger${state.query.passengers > 1 ? 's' : ''}</span>
+          <span class="sr-chip sr-chip--count"><span><strong id="trip-count-text">${list.length}</strong> <span id="trip-count-word">${list.length === 1 ? 'trip' : 'trips'}</span> found</span></span>
+          <button type="button" class="sr-modify" onclick="navigate('home')">${icon('search', 13)} Modify search</button>
+          <button type="button" class="sr-modify mobile-filter-btn" onclick="state.mobileFilterOpen=true; render();">${icon('filter', 13)} Filter</button>
         </div>
       </div>
-    </div>
+    </section>
 
     <div class="container search-layout">
       <aside class="filter-sidebar">
-        <div class="flex items-center gap-2 font-bold text-sm mb-3">${icon('sliders', 15)} Filters</div>
+        <div class="flt-title">${icon('sliders', 15)} Filters</div>
         ${renderFiltersHtml()}
       </aside>
 
       <div class="results-col">
-        <div class="sort-bar">
-          ${[['cheapest', 'Cheapest'], ['earliest', 'Earliest'], ['rated', 'Highest rated']].map(([k, lbl]) => `
-            <button type="button" class="sort-pill ${state.sortBy === k ? 'active' : ''}" onclick="state.sortBy='${k}'; render();">${lbl}</button>
+        <div class="sort-bar sort2">
+          ${[['cheapest', 'Cheapest', 'tag'], ['earliest', 'Earliest', 'clock'], ['rated', 'Highest rated', 'checkCircle']].map(([k, lbl, ic]) => `
+            <button type="button" class="sort-pill ${state.sortBy === k ? 'active' : ''}" onclick="state.sortBy='${k}'; render();">${icon(ic, 14)} ${lbl}</button>
           `).join('')}
         </div>
 

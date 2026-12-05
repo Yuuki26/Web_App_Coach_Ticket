@@ -1,92 +1,167 @@
 /* =========================================================================
  * 12. SCREEN 4: PASSENGER DETAILS
+ * Form 2 cột: bên trái thông tin hành khách + mã giảm giá, bên phải tóm tắt
+ * (dùng lại kiểu .sum-card của trang chọn ghế). Ô nhập hiện dấu ✓ khi hợp lệ.
  * ========================================================================= */
+const PAX_RULES = {
+  name:  (v) => v.trim().length >= 2,
+  email: (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()),
+  phone: (v) => v.replace(/\D/g, '').length >= 9
+};
+
 function isPassengerValid() {
   const p = state.passenger;
-  return p.name.trim().length >= 2 && p.email.includes('@') && p.phone.replace(/\s+/g, '').length >= 9;
+  return PAX_RULES.name(p.name) && PAX_RULES.email(p.email) && PAX_RULES.phone(p.phone);
 }
 
 function syncPassengerBtn() {
-  saveState();
   const ok = isPassengerValid();
   document.querySelectorAll('.js-pax-next').forEach(b => { b.disabled = !ok; });
+}
+
+// Cập nhật ô nhập ngay khi gõ (không render lại để giữ con trỏ)
+function onPaxInput(el, key) {
+  state.passenger[key] = el.value;
+  const wrap = el.closest('.pax-field');
+  if (wrap) {
+    const ok = PAX_RULES[key](el.value);
+    wrap.classList.toggle('ok', ok);
+    wrap.classList.toggle('filled', el.value.trim().length > 0);
+  }
+  syncPassengerBtn();
+}
+
+function usePromo(code) {
+  state.passenger.promo = code;
+  applyPromo();
+}
+
+function renderPaxField(key, label, type, ic, placeholder) {
+  const val = state.passenger[key] || '';
+  const ok = PAX_RULES[key](val);
+  return `
+    <label class="pax-field ${ok ? 'ok' : ''} ${val.trim() ? 'filled' : ''}">
+      <span class="pax-label">${label}</span>
+      <span class="pxf-box">
+        <span class="pax-ic">${icon(ic, 15)}</span>
+        <input type="${type}" placeholder="${placeholder}" value="${escapeHtml(val)}" oninput="onPaxInput(this, '${key}')" autocomplete="${key === 'name' ? 'name' : key === 'email' ? 'email' : 'tel'}"/>
+        <span class="pax-ok" aria-hidden="true">${icon('check', 12)}</span>
+      </span>
+    </label>
+  `;
 }
 
 function renderPassengerScreen() {
   const trip = state.selectedTrip;
   if (!trip) return '';
-  const subtotal = trip.price * state.selectedSeats.length;
+  const count = state.selectedSeats.length;
+  const subtotal = trip.price * count;
   const valid = isPassengerValid();
+  const { discount } = calcTotals();
+  const promo = state.appliedPromo ? PROMO_CODES[state.appliedPromo] : null;
 
   return `
-    <div style="background:#fff;border-bottom:1px solid var(--border);padding:14px 0;">
-      <div class="container-md flex items-center gap-4">
-        <button type="button" style="padding:8px;color:var(--muted);" onclick="navigate('seats')">${icon('arrowLeft', 18)}</button>
+    <div class="seat-topbar">
+      <div class="container flex items-center gap-4">
+        <button type="button" class="sr-back seat-back" onclick="navigate('seats')" title="Back to seats">${icon('arrowLeft', 18)}</button>
         ${renderStepper(1)}
       </div>
     </div>
 
-    <div class="container-md" style="padding-top:28px;padding-bottom:64px;display:flex;flex-direction:column;gap:20px;">
-      <div class="card p-6">
-        <h2 class="font-extrabold mb-4" style="font-size:1.15rem;">Passenger details</h2>
-        <div class="grid-2">
-          <div class="col-span-2">
-            <label class="field-label">Full name</label>
-            <div class="input-wrap">
-              <span class="input-icon">${icon('user', 15)}</span>
-              <input class="input input-with-icon" type="text" placeholder="e.g. Minh Anh Nguyen" value="${escapeHtml(state.passenger.name)}" oninput="state.passenger.name=this.value; syncPassengerBtn();"/>
+    <div class="container seat-layout pax-layout" style="--op:${trip.color};">
+      <div class="pxf-col">
+        <section class="seat-card">
+          <div class="seat-card-head">
+            <span class="seat-card-glow" aria-hidden="true"></span>
+            <div>
+              <span class="seat-eyebrow">${icon('user', 12)} Step 2 of 4</span>
+              <h2>Who's travelling?</h2>
+              <p>We'll send your QR e-ticket and trip updates to these details.</p>
             </div>
           </div>
-          <div>
-            <label class="field-label">Email address</label>
-            <div class="input-wrap">
-              <span class="input-icon">${icon('mail', 15)}</span>
-              <input class="input input-with-icon" type="email" placeholder="minhanh@example.com" value="${escapeHtml(state.passenger.email)}" oninput="state.passenger.email=this.value; syncPassengerBtn();"/>
+          <div class="pax-form">
+            <div class="pax-grid">
+              <div class="pax-span">${renderPaxField('name', 'Full name', 'text', 'user', 'e.g. Minh Anh Nguyen')}</div>
+              ${renderPaxField('email', 'Email address', 'email', 'mail', 'minhanh@example.com')}
+              ${renderPaxField('phone', 'Phone number (+84)', 'tel', 'phone', '+84 912 345 678')}
+            </div>
+            <div class="pax-trust">
+              <span>${icon('lock', 13)} Secure checkout</span>
+              <span>${icon('qr', 13)} Instant QR e-ticket</span>
+              <span>${icon('shield', 13)} Free cancellation 24h</span>
             </div>
           </div>
-          <div>
-            <label class="field-label">Phone number (+84)</label>
-            <div class="input-wrap">
-              <span class="input-icon">${icon('phone', 15)}</span>
-              <input class="input input-with-icon" type="tel" placeholder="+84 912 345 678" value="${escapeHtml(state.passenger.phone)}" oninput="state.passenger.phone=this.value; syncPassengerBtn();"/>
-            </div>
-          </div>
-        </div>
-      </div>
+        </section>
 
-      <div class="card p-6">
-        <h3 class="font-bold mb-3">Trip summary</h3>
-        <div class="flex items-center gap-3" style="background:var(--bg);padding:14px;border-radius:12px;">
-          <div style="width:40px;height:40px;border-radius:10px;background:${trip.color};color:#fff;font-size:0.75rem;font-weight:900;display:flex;align-items:center;justify-content:center;">${trip.initials}</div>
-          <div style="flex:1;min-width:0;">
-            <div class="font-bold text-sm truncate">${escapeHtml(trip.operator)} (${escapeHtml(state.query.from)} → ${escapeHtml(state.query.to)})</div>
-            <div class="text-xs text-muted">${formatDateEN(state.query.date)} · ${trip.departureTime} → ${trip.arrivalTime} · Seats ${state.selectedSeats.join(', ')}</div>
+        <section class="promo2 ${promo ? 'applied' : ''}">
+          <div class="promo2-head">
+            <span class="promo2-ic">${icon('tag', 18)}</span>
+            <div>
+              <h3>Have a promo code?</h3>
+              <p>Pick one of today's deals or type your own code.</p>
+            </div>
           </div>
-          <strong class="text-orange">${formatVND(subtotal)}</strong>
-        </div>
-      </div>
-
-      <div class="card p-6">
-        <h3 class="font-bold mb-3">Promo code</h3>
-        <div class="flex gap-2">
-          <div class="input-wrap" style="flex:1;">
-            <span class="input-icon">${icon('tag', 14)}</span>
-            <input class="input input-with-icon" style="text-transform:uppercase;" type="text" ${state.appliedPromo ? 'disabled' : ''} placeholder="Enter code (FIRSTRIDE, WEEKEND15, DALAT50K)" value="${escapeHtml(state.passenger.promo)}" oninput="state.passenger.promo=this.value.toUpperCase(); saveState();"/>
-          </div>
-          ${state.appliedPromo ? `
-            <button type="button" class="btn" style="background:var(--success-soft);color:var(--success);" onclick="removePromo()">${icon('checkCircle', 14)} Remove</button>
+          ${promo ? `
+            <div class="promo2-ok">
+              <span class="promo2-ok-ic">${icon('checkCircle', 18)}</span>
+              <div>
+                <b>${state.appliedPromo} applied</b>
+                <small>${promo.label}${discount ? ` · You save ${formatVND(discount)}` : ''}</small>
+              </div>
+              <button type="button" onclick="removePromo()">${icon('x', 13)} Remove</button>
+            </div>
           ` : `
-            <button type="button" class="btn btn-outline" onclick="applyPromo()">Apply</button>
+            <div class="promo2-row">
+              <div class="promo2-input">
+                ${icon('tag', 14)}
+                <input type="text" placeholder="Enter code" value="${escapeHtml(state.passenger.promo)}" oninput="state.passenger.promo=this.value.toUpperCase(); this.value=this.value.toUpperCase();" onkeydown="if(event.key==='Enter') applyPromo()"/>
+              </div>
+              <button type="button" class="promo2-apply" onclick="applyPromo()">Apply</button>
+            </div>
+            <div class="promo2-quick">
+              ${Object.keys(PROMO_CODES).map(code => `<button type="button" onclick="usePromo('${code}')">${icon('zap', 11)} ${code}</button>`).join('')}
+            </div>
           `}
+        </section>
+
+        <div class="pax-actions">
+          <button type="button" class="pax-back" onclick="navigate('seats')">${icon('arrowLeft', 15)} Back</button>
+          <button type="button" class="sum-go js-pax-next" ${!valid ? 'disabled' : ''} onclick="navigate('payment')">
+            Continue to payment ${icon('arrowRight', 16)}
+          </button>
         </div>
-        ${state.appliedPromo ? `<div class="text-xs font-bold text-success mt-2">✓ ${PROMO_CODES[state.appliedPromo].label}</div>` : ''}
       </div>
 
-      <div class="flex gap-3">
-        <button type="button" class="btn btn-outline btn-lg" style="flex:1;" onclick="navigate('seats')">Back</button>
-        <button type="button" class="btn btn-primary btn-lg js-pax-next" style="flex:2;" ${!valid ? 'disabled' : ''} onclick="navigate('payment')">
-          Continue to payment ${icon('arrowRight', 16)}
-        </button>
+      <div class="seat-summary-col">
+        <div class="sum-card">
+          <div class="sum-head">
+            <span class="sum-avatar">${trip.initials}</span>
+            <div style="min-width:0;">
+              <small>Trip summary</small>
+              <b class="truncate">${escapeHtml(trip.operator)}</b>
+            </div>
+            <span class="sum-type">${trip.busType}</span>
+          </div>
+          <div class="sum-body">
+            <div class="pax-date">${icon('calendar', 13)} ${formatDateEN(state.query.date)}</div>
+            <div class="sum-route">
+              <div><b>${trip.departureTime}</b><small>${escapeHtml(state.query.from)}</small></div>
+              <div class="sum-route-line"><span>${trip.duration}</span></div>
+              <div class="sum-route-end"><b>${trip.arrivalTime}</b><small>${escapeHtml(state.query.to)}</small></div>
+            </div>
+            <div class="sum-seats">
+              <div class="sum-seats-h">Seats <span>${count}</span></div>
+              <div class="sum-chips">${state.selectedSeats.map(c => `<span class="sum-chip sum-chip--static">${c}</span>`).join('')}</div>
+            </div>
+            <div class="sum-line"><span>${formatVND(trip.price)} × ${count} seat${count > 1 ? 's' : ''}</span><b>${formatVND(subtotal)}</b></div>
+            ${discount ? `<div class="sum-line pax-disc"><span>${icon('tag', 12)} Promo ${state.appliedPromo}</span><b>− ${formatVND(discount)}</b></div>` : ''}
+            <div class="sum-total">
+              <span>Subtotal</span>
+              <b>${formatVND(subtotal - discount)}</b>
+            </div>
+            <p class="pax-tax">Taxes &amp; fees are shown on the next step.</p>
+          </div>
+        </div>
       </div>
     </div>
   `;

@@ -1,5 +1,5 @@
 /* =========================================================================
- * 17. MAIN RENDER & MULTI-PAGE INITIALIZATION
+ * 17. MAIN RENDER & INITIALIZATION
  * ========================================================================= */
 function render() {
   const root = document.getElementById('app');
@@ -7,110 +7,23 @@ function render() {
 
   let content = '';
   switch (state.screen) {
-    case 'home':
-      content = typeof renderHomeScreen === 'function' ? renderHomeScreen() : '';
-      break;
-    case 'search':
-      content = typeof renderSearchScreen === 'function' ? renderSearchScreen() : '';
-      break;
-    case 'seats':
-      content = typeof renderSeatScreen === 'function' ? renderSeatScreen() : '';
-      break;
-    case 'passenger':
-      content = typeof renderPassengerScreen === 'function' ? renderPassengerScreen() : '';
-      break;
-    case 'payment':
-      content = typeof renderPaymentScreen === 'function' ? renderPaymentScreen() : '';
-      break;
-    case 'confirmation':
-      content = typeof renderConfirmationScreen === 'function' ? renderConfirmationScreen() : '';
-      break;
-    case 'trips':
-      content = typeof renderMyTripsScreen === 'function' ? renderMyTripsScreen() : '';
-      break;
-    default:
-      content = typeof renderHomeScreen === 'function' ? renderHomeScreen() : '';
+    case 'home': content = renderHomeScreen(); break;
+    case 'search': content = renderSearchScreen(); break;
+    case 'seats': content = renderSeatScreen(); break;
+    case 'passenger': content = renderPassengerScreen(); break;
+    case 'payment': content = renderPaymentScreen(); break;
+    case 'confirmation': content = renderConfirmationScreen(); break;
+    case 'trips': content = renderMyTripsScreen(); break;
+    case 'page': content = renderInfoPage(); break;
+    default: content = renderHomeScreen();
   }
 
   root.innerHTML = `
     ${renderHeader()}
     <main>${content}</main>
     ${renderAuthModal()}
+    ${renderLangModal()}
   `;
-
-  saveState();
-}
-
-function initCurrentPage() {
-  state.screen = detectCurrentPage();
-
-  if (state.screen === 'search') {
-    const params = new URLSearchParams(window.location.search);
-    let routeChanged = false;
-    const fromParam = params.get('from');
-    const toParam = params.get('to');
-    const dateParam = params.get('date');
-    const paxParam = params.get('passengers');
-
-    if (fromParam && fromParam !== state.query.from) {
-      state.query.from = fromParam;
-      routeChanged = true;
-    }
-    if (toParam && toParam !== state.query.to) {
-      state.query.to = toParam;
-      routeChanged = true;
-    }
-    if (dateParam) state.query.date = dateParam;
-    if (paxParam) state.query.passengers = Math.max(1, Math.min(9, Number(paxParam) || 1));
-
-    if (!state.trips.length || routeChanged) {
-      state.trips = generateTrips(state.query.from, state.query.to);
-    }
-    saveState();
-  }
-
-  if (state.screen === 'seats' && !state.selectedTrip) {
-    queueToast('Please choose a trip first.', 'info');
-    window.location.replace('search.html');
-    return false;
-  }
-
-  if (state.screen === 'passenger') {
-    if (!state.selectedTrip) {
-      queueToast('Please choose a trip first.', 'info');
-      window.location.replace('search.html');
-      return false;
-    }
-    if (!state.selectedSeats.length) {
-      queueToast('Please select your seats first.', 'info');
-      window.location.replace('seats.html');
-      return false;
-    }
-  }
-
-  if (state.screen === 'payment') {
-    if (!state.selectedTrip) {
-      queueToast('Please choose a trip first.', 'info');
-      window.location.replace('search.html');
-      return false;
-    }
-    if (!state.selectedSeats.length) {
-      queueToast('Please select your seats first.', 'info');
-      window.location.replace('seats.html');
-      return false;
-    }
-  }
-
-  if (state.screen === 'confirmation' && !state.lastBooking) {
-    if (state.myTrips && state.myTrips.length) {
-      state.lastBooking = state.myTrips[0];
-    } else {
-      window.location.replace('trips.html');
-      return false;
-    }
-  }
-
-  return true;
 }
 
 document.addEventListener('click', (e) => {
@@ -118,22 +31,16 @@ document.addEventListener('click', (e) => {
     state.openCityDropdown = null;
     render();
   }
+  if (state.openDatePicker && !e.target.closest('.date-picker')) {
+    state.openDatePicker = null;
+    render();
+  }
 });
 
 document.addEventListener('DOMContentLoaded', () => {
-  if (!initCurrentPage()) return;
   render();
-  flushPendingToast();
-
-  if (state.screen === 'home') {
-    loadDestinationPhotos();
-    startDealCountdown();
-    if (window.location.hash) {
-      const targetId = window.location.hash.slice(1);
-      setTimeout(() => {
-        const el = document.getElementById(targetId);
-        if (el) el.scrollIntoView({ behavior: 'smooth' });
-      }, 80);
-    }
-  }
+  heroCountUp();
+  loadDestinationPhotos();
+  preloadPartnerLogos();
+  startDealCountdown();
 });

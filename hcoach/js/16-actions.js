@@ -1,23 +1,86 @@
 /* =========================================================================
- * 16. ACTIONS & EVENT HANDLERS (MULTI-PAGE NAVIGATION)
+ * 16. ACTIONS & EVENT HANDLERS
  * ========================================================================= */
-function navigate(screen, hash = '') {
+function navigate(screen) {
+  state.screen = screen;
   state.openCityDropdown = null;
+  state.openDatePicker = null;
   state.mobileMenuOpen = false;
-  saveState();
-  const target = PAGE_FILES[screen] || 'index.html';
-  window.location.href = hash ? `${target}#${hash}` : target;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  render();
 }
 
-function scrollToEl(id, e) {
-  if (state.screen === 'home') {
-    if (e) e.preventDefault();
-    state.mobileMenuOpen = false;
+// Mở trang thông tin. target có thể kèm #mục, ví dụ 'help#contact'
+function navigatePage(target) {
+  const [id, anchor] = String(target).split('#');
+  state.screen = 'page';
+  state.pageId = id;
+  state.blogPost = null;
+  state.openCityDropdown = null;
+  state.mobileMenuOpen = false;
+  render();
+  if (anchor) {
+    setTimeout(() => {
+      const el = document.getElementById(anchor);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 60);
+  } else {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+}
+
+function openBlogPost(id) {
+  state.screen = 'page';
+  state.pageId = 'blog';
+  state.blogPost = id;
+  render();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function setBlogCat(cat) {
+  state.blogCat = cat;
+  render();
+}
+
+// Lọc câu hỏi ở Help center ngay trên trang (không render lại để ô tìm kiếm không mất con trỏ)
+function filterFaq(value) {
+  state.faqQuery = value;
+  const q = value.trim().toLowerCase();
+  let shown = 0;
+  document.querySelectorAll('.faq-item').forEach(el => {
+    const match = !q || el.dataset.search.includes(q);
+    el.hidden = !match;
+    if (match) { shown++; if (q) el.open = true; }
+  });
+  document.querySelectorAll('.faq-group').forEach(g => {
+    g.hidden = !g.querySelector('.faq-item:not([hidden])');
+  });
+  const empty = document.querySelector('.faq-empty');
+  if (empty) empty.hidden = shown > 0;
+}
+
+function subscribeNewsletter(e) {
+  e.preventDefault();
+  const input = e.target.querySelector('input');
+  showToast('Thanks for subscribing! Watch your inbox for the next flash sale.', 'success');
+  if (input) input.value = '';
+}
+
+function applyJob(title) {
+  showToast(`Thanks for your interest in "${title}"! Applications open soon.`, 'success');
+}
+
+function scrollToEl(id) {
+  if (state.screen !== 'home') {
+    state.screen = 'home';
+    render();
+    setTimeout(() => {
+      const el = document.getElementById(id);
+      if (el) el.scrollIntoView({ behavior: 'smooth' });
+    }, 60);
+  } else {
     const el = document.getElementById(id);
     if (el) el.scrollIntoView({ behavior: 'smooth' });
-  } else {
-    if (e) e.preventDefault();
-    navigate('home', id);
   }
 }
 
@@ -31,20 +94,19 @@ function submitAuth(e) {
     : (state.authForm.email.split('@')[0] || 'Traveler');
   state.authUser = { name, email: state.authForm.email };
   state.authModalOpen = false;
-  saveState();
   showToast(state.authTab === 'signup' ? 'Account created! Welcome to H Coach Vietnam.' : 'Welcome back!', 'success');
   render();
 }
 
 function logoutUser() {
   state.authUser = null;
-  saveState();
   showToast('Signed out successfully.', 'info');
   render();
 }
 
 function toggleCityDropdown(field, e) {
   if (e) e.stopPropagation();
+  state.openDatePicker = null;
   state.openCityDropdown = state.openCityDropdown === field ? null : field;
   state.citySearchText = '';
   render();
@@ -66,7 +128,6 @@ function selectCity(field, city) {
   state.query[field] = city;
   state.openCityDropdown = null;
   state.citySearchText = '';
-  saveState();
   render();
 }
 
@@ -74,18 +135,15 @@ function swapCities() {
   const tmp = state.query.from;
   state.query.from = state.query.to;
   state.query.to = tmp;
-  saveState();
   render();
 }
 
 function changePassengers(delta) {
   state.query.passengers = Math.max(1, Math.min(9, state.query.passengers + delta));
-  saveState();
   render();
 }
 
-function executeSearch(e) {
-  if (e) e.preventDefault();
+function executeSearch() {
   if (!state.query.from || !state.query.to) {
     showToast('Please select both origin and destination.', 'error');
     return;
@@ -99,19 +157,8 @@ function executeSearch(e) {
   state.filterAmenities = [];
   state.filterMaxPrice = 800000;
   state.expandedTripIds.clear();
-  state.openCityDropdown = null;
-  state.mobileMenuOpen = false;
-
-  saveState();
-  queueToast(`Searching ${state.query.from} → ${state.query.to}…`, 'success');
-
-  const params = new URLSearchParams({
-    from: state.query.from,
-    to: state.query.to,
-    date: state.query.date,
-    passengers: String(state.query.passengers)
-  });
-  window.location.href = `search.html?${params.toString()}`;
+  navigate('search');
+  showToast(`Searching ${state.query.from} → ${state.query.to}…`, 'success');
 }
 
 function searchPopularRoute(from, to) {
@@ -130,7 +177,6 @@ function toggleBusType(bt) {
   state.filterBusTypes = state.filterBusTypes.includes(bt)
     ? state.filterBusTypes.filter(x => x !== bt)
     : [...state.filterBusTypes, bt];
-  saveState();
   render();
 }
 
@@ -138,7 +184,6 @@ function toggleAmenity(k) {
   state.filterAmenities = state.filterAmenities.includes(k)
     ? state.filterAmenities.filter(x => x !== k)
     : [...state.filterAmenities, k];
-  saveState();
   render();
 }
 
@@ -146,7 +191,6 @@ function resetFilters() {
   state.filterBusTypes = [];
   state.filterAmenities = [];
   state.filterMaxPrice = 800000;
-  saveState();
   render();
 }
 
@@ -165,16 +209,20 @@ function selectTrip(id) {
   navigate('seats');
 }
 
+// Số ghế tối đa cho một lần đặt (bằng giới hạn số hành khách ở trang chủ).
+const MAX_SEATS_PER_BOOKING = 9;
+
 function toggleSeat(code) {
-  const pax = state.query.passengers;
   if (state.selectedSeats.includes(code)) {
     state.selectedSeats = state.selectedSeats.filter(x => x !== code);
-  } else if (state.selectedSeats.length < pax) {
+  } else if (state.selectedSeats.length < MAX_SEATS_PER_BOOKING) {
     state.selectedSeats = [...state.selectedSeats, code];
   } else {
-    showToast(`You can select up to ${pax} seat${pax > 1 ? 's' : ''}.`, 'info');
+    showToast(`You can select up to ${MAX_SEATS_PER_BOOKING} seats per booking.`, 'info');
+    return;
   }
-  saveState();
+  // Số hành khách luôn bằng số ghế đã chọn -> tổng tiền ở các bước sau tự cộng dồn theo số ghế.
+  state.query.passengers = Math.max(1, state.selectedSeats.length);
   render();
 }
 
@@ -182,7 +230,6 @@ function applyPromo() {
   const code = (state.passenger.promo || '').trim().toUpperCase();
   if (PROMO_CODES[code]) {
     state.appliedPromo = code;
-    saveState();
     showToast(`Promo ${code} applied — ${PROMO_CODES[code].label}!`, 'success');
     render();
   } else {
@@ -193,7 +240,6 @@ function applyPromo() {
 function removePromo() {
   state.appliedPromo = null;
   state.passenger.promo = '';
-  saveState();
   showToast('Promo code removed.', 'info');
   render();
 }
@@ -235,8 +281,7 @@ function processPayment() {
     state.agreedTerms = false;
     state.tripsTab = 'upcoming';
 
-    saveState();
-    queueToast(`Payment successful! Booking ID ${id}`, 'success');
+    showToast(`Payment successful! Booking ID ${id}`, 'success');
     navigate('confirmation');
   }, 1200);
 }
@@ -245,7 +290,6 @@ function confirmCancelTrip() {
   const id = state.cancelModalTripId;
   state.myTrips = state.myTrips.map(t => t.id === id ? { ...t, status: 'cancelled' } : t);
   state.cancelModalTripId = null;
-  saveState();
   showToast(`Booking ${id} cancelled. Refund in 3–5 business days.`, 'success');
   render();
 }

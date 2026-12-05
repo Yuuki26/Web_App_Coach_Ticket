@@ -2,58 +2,104 @@
  * 9. SCREEN 1: HOME
  * ========================================================================= */
 function renderHomeScreen() {
+  // c1/c2: hai màu chuyển sắc của từng thẻ; chip: nhãn nhỏ cuối thẻ
   const features = [
-    { ic: 'ticket', title: 'Instant e-ticket', desc: 'Book and receive your QR ticket in seconds. No printing needed — just show your phone.', color: '#FF7A1A' },
-    { ic: 'shield', title: 'Verified operators', desc: 'Every Vietnamese coach partner is vetted for safety, licensing, and real rider reviews.', color: '#0F4C81' },
-    { ic: 'clock', title: 'Free cancellation', desc: 'Cancel up to 24 hours before departure for a full refund, no questions asked.', color: '#059669' },
-    { ic: 'headphones', title: '24/7 support', desc: 'Our bilingual support team is online around the clock for every step of your trip.', color: '#6366F1' }
+    { ic: 'ticket', title: 'Instant e-ticket', desc: 'Book and receive your QR ticket in seconds. No printing needed — just show your phone.', c1: '#FFA24C', c2: '#FF6A00', chip: 'QR in seconds' },
+    { ic: 'shield', title: 'Verified operators', desc: 'Every Vietnamese coach partner is vetted for safety, licensing, and real rider reviews.', c1: '#4F9BEA', c2: '#0F4C81', chip: 'Safety vetted' },
+    { ic: 'clock', title: 'Free cancellation', desc: 'Cancel up to 24 hours before departure for a full refund, no questions asked.', c1: '#34D399', c2: '#047857', chip: 'Full refund' },
+    { ic: 'headphones', title: '24/7 support', desc: 'Our bilingual support team is online around the clock for every step of your trip.', c1: '#A78BFA', c2: '#5B4FE0', chip: 'Online 24/7' }
   ];
+  // Ngôi sao lấp lánh 4 cánh
+  const sparkleSvg = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0c.6 5.6 3.4 8.6 12 12-8.6 3.4-11.4 6.4-12 12-.6-5.6-3.4-8.6-12-12 8.6-3.4 11.4-6.4 12-12z" fill="currentColor"/></svg>';
+  const whyPhase = (-(performance.now() / 1000)).toFixed(3) + 's';
 
   const steps = [
-    { ic: 'search', title: 'Search your trip', desc: 'Enter your Vietnam route across 63 provinces, departure date, and passenger count.' },
-    { ic: 'users', title: 'Choose your seat', desc: 'Pick your preferred berth or recliner on the interactive lower or upper deck seat map.' },
-    { ic: 'checkCircle', title: 'Pay and go', desc: 'Pay securely via Card, MoMo, ZaloPay, VietQR, or Apple/Google Pay for an instant QR ticket.' }
+    { ic: 'search', title: 'Search your trip', desc: 'Enter your Vietnam route across 63 provinces, departure date, and passenger count.', c1: '#4FA3F7', c2: '#123F9E' },
+    { ic: 'users', title: 'Choose your seat', desc: 'Pick your preferred berth or recliner on the interactive lower or upper deck seat map.', c1: '#FFB347', c2: '#FF5E00' },
+    { ic: 'checkCircle', title: 'Pay and go', desc: 'Pay securely via Card, MoMo, ZaloPay, VietQR, or Apple/Google Pay for an instant QR ticket.', c1: '#3EE0A8', c2: '#047857', chips: ['Card', 'MoMo', 'ZaloPay', 'VietQR'] }
   ];
+
+  // Sao lấp lánh: vị trí cố định (sinh giả ngẫu nhiên có seed) để không nhảy khi render() vẽ lại
+  let seed = 7;
+  const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+  const heroStars = Array.from({ length: 38 }, () => {
+    const size = (1 + rnd() * 2.2).toFixed(1);
+    return `<span class="hero-star" style="left:${(rnd() * 100).toFixed(2)}%;top:${(rnd() * 78).toFixed(2)}%;width:${size}px;height:${size}px;--d:${(rnd() * 4).toFixed(2)}s;--s:${(2.5 + rnd() * 3).toFixed(2)}s;"></span>`;
+  }).join('');
+  const heroPhase = (-(performance.now() / 1000)).toFixed(3) + 's';
+  const heroSparkle = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0c.6 5.6 3.4 8.6 12 12-8.6 3.4-11.4 6.4-12 12-.6-5.6-3.4-8.6-12-12 8.6-3.4 11.4-6.4 12-12z" fill="currentColor"/></svg>';
 
   return `
     <!-- Hero -->
-    <section class="hero">
+    <section class="hero" style="--fx-t:${heroPhase};">
+      <div class="hero-sky" aria-hidden="true">
+        <span class="hero-aurora hero-aurora--1"></span>
+        <span class="hero-aurora hero-aurora--2"></span>
+        <span class="hero-aurora hero-aurora--3"></span>
+        ${heroStars}
+        <span class="hero-shooting hero-shooting--1"></span>
+        <span class="hero-shooting hero-shooting--2"></span>
+        <svg class="hero-mountains" viewBox="0 0 1440 220" preserveAspectRatio="none">
+          <path d="M0 170 L120 110 L210 150 L330 70 L450 140 L560 95 L690 160 L800 85 L930 150 L1050 100 L1180 160 L1300 90 L1440 140 L1440 220 L0 220 Z" fill="rgba(255,255,255,0.045)"/>
+          <path d="M0 200 L150 150 L280 185 L420 130 L560 180 L700 140 L860 190 L1000 145 L1150 185 L1300 150 L1440 180 L1440 220 L0 220 Z" fill="rgba(4,20,40,0.28)"/>
+        </svg>
+      </div>
+
       <div class="container hero-grid">
-        <div>
+        <div class="hero-copy">
           <div class="hero-pill">
-            <span class="pulse-dot"></span>
-            <span>15,000+ daily trips across Vietnam</span>
+            <span class="hero-live"><span></span></span>
+            <span><strong>15,000+</strong> daily trips across Vietnam</span>
+            <span class="hero-pill-star">${heroSparkle}</span>
           </div>
           <h1 class="hero-title">
-            Book your Vietnam coach<br/>ticket in <span style="color:var(--orange);">60 seconds</span>
+            Book your Vietnam coach <br/>ticket in <span class="hero-highlight">60 seconds<svg class="hero-swoosh" viewBox="0 0 300 20" preserveAspectRatio="none" aria-hidden="true"><path d="M4 14 C 70 4, 160 2, 296 10" pathLength="1"/></svg></span>
           </h1>
           <p class="hero-desc">
             Fast, affordable intercity travel across all 63 provinces on verified, premium Vietnamese coach & limousine operators. Instant QR e-tickets, flexible cancellation.
           </p>
           <div class="hero-stats">
-            <div>
-              <div class="hero-stat-val">63</div>
-              <div class="hero-stat-lbl">Provinces</div>
+            <div class="hero-stat">
+              <span class="hero-stat-ic" style="--c:#FF9F43;">${icon('mapPin', 16)}</span>
+              <div>
+                <div class="hero-stat-val" data-count="63" data-decimals="0" data-suffix="">63</div>
+                <div class="hero-stat-lbl">Provinces</div>
+              </div>
             </div>
-            <div class="hero-stat-div"></div>
-            <div>
-              <div class="hero-stat-val">4.8★</div>
-              <div class="hero-stat-lbl">App rating</div>
+            <div class="hero-stat">
+              <span class="hero-stat-ic" style="--c:#FACC15;">★</span>
+              <div>
+                <div class="hero-stat-val" data-count="4.8" data-decimals="1" data-suffix="★">4.8★</div>
+                <div class="hero-stat-lbl">App rating</div>
+              </div>
             </div>
-            <div class="hero-stat-div"></div>
-            <div>
-              <div class="hero-stat-val">2M+</div>
-              <div class="hero-stat-lbl">Happy riders</div>
+            <div class="hero-stat">
+              <span class="hero-stat-ic" style="--c:#5EEAD4;">${icon('users', 16)}</span>
+              <div>
+                <div class="hero-stat-val" data-count="2" data-decimals="0" data-suffix="M+">2M+</div>
+                <div class="hero-stat-lbl">Happy riders</div>
+              </div>
             </div>
           </div>
         </div>
-        <div class="hero-art">${renderCoachIllustration()}</div>
+        <div class="hero-art">
+          <div class="hero-art-glow" aria-hidden="true"></div>
+          ${renderCoachIllustration()}
+          <div class="hero-float hero-float--ticket">
+            <span class="hero-float-ic" style="--c:#22C55E;">${icon('checkCircle', 16)}</span>
+            <div><div class="hero-float-t">E-ticket ready</div><div class="hero-float-s">Seat 1C · QR sent</div></div>
+          </div>
+          <div class="hero-float hero-float--wifi">
+            <span class="hero-float-ic" style="--c:#38BDF8;">${icon('wifi', 16)}</span>
+            <div><div class="hero-float-t">Free Wi-Fi onboard</div><div class="hero-float-s">Limousine &amp; sleeper</div></div>
+          </div>
+        </div>
       </div>
     </section>
 
     <!-- Floating Search Card -->
     <div class="container search-float-wrap">
-      <div class="search-card">
+      <div class="search-card search-card--glow">
         <div class="search-row">
           <div class="search-cities">
             ${renderCityPicker('from', 'From')}
@@ -62,20 +108,8 @@ function renderHomeScreen() {
           </div>
 
           <div class="search-meta-grid">
-            <div>
-              <label class="field-label-muted">Departure</label>
-              <div class="date-input-box">
-                <span class="text-navy">${icon('calendar', 14)}</span>
-                <input type="date" value="${state.query.date}" onchange="state.query.date=this.value; saveState();"/>
-              </div>
-            </div>
-            <div>
-              <label class="field-label-muted">Return (optional)</label>
-              <div class="date-input-box">
-                <span class="text-muted">${icon('calendar', 14)}</span>
-                <input type="date" value="${state.query.returnDate}" onchange="state.query.returnDate=this.value; saveState();" style="color:var(--muted);"/>
-              </div>
-            </div>
+            ${renderDateField('date', 'Departure')}
+            ${renderDateField('returnDate', 'Return (optional)')}
             <div class="pax-col">
               <label class="field-label-muted">Passengers</label>
               <div class="pax-box">
@@ -89,7 +123,7 @@ function renderHomeScreen() {
             </div>
           </div>
 
-          <button type="button" class="btn btn-primary btn-lg" style="height:44px;" onclick="executeSearch()">
+          <button type="button" class="btn btn-primary btn-lg search-go" style="height:44px;" onclick="executeSearch()">
             ${icon('search', 16)} Search Trips
           </button>
         </div>
@@ -97,36 +131,45 @@ function renderHomeScreen() {
     </div>
 
     <!-- Popular Routes -->
-    <section id="popular-routes" class="section">
+    <section id="popular-routes" class="section routes-section" style="--fx-t:${heroPhase};">
       <div class="container">
-        <div class="section-hdr">
+        <div class="section-hdr routes-hdr">
           <div>
-            <h2 class="section-title">Popular routes in Vietnam</h2>
+            <span class="why-eyebrow"><span class="why-eyebrow-star">${heroSparkle}</span> Trending routes</span>
+            <h2 class="section-title routes-title">Popular routes in <span class="routes-grad">Vietnam</span></h2>
             <p class="section-sub">Thousands of daily departures on Vietnam’s most-traveled corridors</p>
           </div>
-          <button type="button" class="btn btn-outline btn-sm" onclick="executeSearch()">
-            View all ${icon('chevronRight', 14)}
+          <button type="button" class="routes-viewall" onclick="executeSearch()">
+            View all routes <span class="routes-viewall-ic">${icon('arrowRight', 14)}</span>
           </button>
         </div>
 
-        <div class="grid-3">
-          ${POPULAR_ROUTES.map(r => {
+        <div class="routes-grid">
+          ${POPULAR_ROUTES.map((r, i) => {
             const cached = routeImageCache[r.slug];
             const isLoaded = routeImageLoaded[r.slug];
+            const tagIcon = r.tag === 'Hot Deal' ? icon('zap', 12) : '★';
+            const tagCls = r.tag === 'Hot Deal' ? 'route-tag--hot' : 'route-tag--top';
             return `
-              <button type="button" class="route-card" onclick="searchPopularRoute('${escapeHtml(r.from)}', '${escapeHtml(r.to)}')">
+              <button type="button" class="route-card ${i === 0 || i === POPULAR_ROUTES.length - 1 ? 'route-card--wide' : ''}" style="--i:${i};" onclick="searchPopularRoute('${escapeHtml(r.from)}', '${escapeHtml(r.to)}')">
                 <div class="route-bg-svg">${renderDestinationSvg(r.slug)}</div>
                 <div id="route-photo-${r.slug}" class="route-bg-img-wrap">
                   ${cached ? `<img src="${cached}" alt="${escapeHtml(r.from)} to ${escapeHtml(r.to)}" referrerpolicy="no-referrer" decoding="async" class="route-bg-img ${isLoaded ? 'loaded' : ''}" onload="handleRouteImgLoad(this, '${r.slug}')" onerror="handleRouteImgError(this, '${r.slug}', 0)"/>` : ''}
                 </div>
                 <div class="route-overlay"></div>
-                ${r.tag ? `<div class="route-tag"><span class="badge badge-orange">${r.tag}</span></div>` : ''}
+                <span class="route-shine" aria-hidden="true"></span>
+
+                ${r.tag ? `<div class="route-tag ${tagCls}">${tagIcon} ${r.tag}</div>` : ''}
+                <span class="route-go" aria-hidden="true">${icon('arrowRight', 16)}</span>
+
                 <div class="route-info">
-                  <div style="min-width:0;">
-                    <div class="route-name truncate">${escapeHtml(r.from)} → ${escapeHtml(r.to)}</div>
-                    <div class="route-dur">${icon('clock', 13)} ${r.duration}</div>
+                  <div class="route-main">
+                    <div class="route-from">${icon('mapPin', 12)} ${escapeHtml(r.from)}</div>
+                    <div class="route-line" aria-hidden="true"><span class="route-line-dot"></span></div>
+                    <div class="route-to">${escapeHtml(r.to)}</div>
+                    <div class="route-dur">${icon('clock', 12)} ${r.duration}</div>
                   </div>
-                  <div style="flex-shrink:0;">
+                  <div class="route-price-box">
                     <div class="route-price-lbl">From</div>
                     <div class="route-price">${formatVND(r.fromPrice)}</div>
                   </div>
@@ -139,220 +182,206 @@ function renderHomeScreen() {
     </section>
 
     <!-- Why travelers choose H Coach -->
-    <section class="section section-white">
-      <div class="container">
-        <div style="text-align:center;margin-bottom:36px;">
-          <h2 class="section-title">Why travelers choose H Coach</h2>
+    <section class="section section-white why-section" style="--fx-t:${whyPhase};">
+      <div class="why-bg" aria-hidden="true">
+        <span class="why-blob why-blob--1"></span>
+        <span class="why-blob why-blob--2"></span>
+        <span class="why-blob why-blob--3"></span>
+      </div>
+      <div class="container why-inner">
+        <div class="why-head">
+          <span class="why-eyebrow"><span class="why-eyebrow-star">${sparkleSvg}</span> Why H Coach</span>
+          <h2 class="section-title why-title">Why travelers choose <span class="why-brand">H Coach</span></h2>
           <p class="section-sub">We make intercity travel across Vietnam feel effortless</p>
         </div>
-        <div class="grid-4">
-          ${features.map(f => `
-            <div class="feature-card">
-              <div class="feature-icon" style="background:${f.color}18;color:${f.color};">${icon(f.ic, 22)}</div>
-              <h3 class="font-bold mb-2" style="font-size:1rem;">${f.title}</h3>
-              <p class="text-sm text-muted">${f.desc}</p>
-            </div>
+        <div class="grid-4 why-grid">
+          ${features.map((f, i) => `
+            <article class="why-card" style="--c1:${f.c1};--c2:${f.c2};--i:${i};">
+              <span class="why-num">0${i + 1}</span>
+              <span class="why-sparkle why-sparkle--a">${sparkleSvg}</span>
+              <span class="why-sparkle why-sparkle--b">${sparkleSvg}</span>
+              <div class="why-icon">${icon(f.ic, 26)}</div>
+              <h3 class="why-card-title">${f.title}</h3>
+              <p class="why-card-desc">${f.desc}</p>
+              <span class="why-chip">${icon('check', 12)} ${f.chip}</span>
+            </article>
           `).join('')}
         </div>
       </div>
     </section>
 
     <!-- Current Deals -->
-    <section id="deals-section" class="section">
-      <div class="container">
+    <section id="deals-section" class="section deals2" style="--fx-t:${heroPhase};">
+      <div class="deals2-bg" aria-hidden="true">
+        <span class="deals2-glow deals2-glow--1"></span>
+        <span class="deals2-glow deals2-glow--2"></span>
+        <span class="deals2-glow deals2-glow--3"></span>
+        ${Array.from({ length: 14 }, (_, k) => `<span class="deals2-spark" style="left:${(k * 37 + 11) % 100}%;top:${(k * 53 + 7) % 90}%;--d:${(k * 0.37).toFixed(2)}s;">${heroSparkle}</span>`).join('')}
+      </div>
+      <div class="container deals2-inner">
         <div class="section-hdr">
           <div>
-            <h2 class="section-title">Current deals</h2>
-            <p class="section-sub">Click any promo code to copy and apply at checkout</p>
+            <span class="deals2-eyebrow">${icon('zap', 12)} Flash sale</span>
+            <h2 class="section-title deals2-title">Current <span class="deals2-grad">deals</span></h2>
+            <p class="section-sub deals2-sub">Click any promo code to copy and apply at checkout</p>
           </div>
-          <div class="deals-live-pill">
+          <div class="deals-live-pill deals2-live">
             <span class="deals-live-dot"></span>
             <span>Flash offers live · Ends soon</span>
           </div>
         </div>
-        <div class="grid-3">
-          ${DEAL_CARDS.map(p => `
-            <div class="promo-card" style="background:${p.bg};">
-              <div class="promo-circle-1"></div>
-              <div class="promo-circle-2"></div>
-              <div style="position:relative;">
-                <div class="deal-top-row">
-                  <span style="opacity:0.9;display:inline-flex;">${icon('tag', 18)}</span>
-                  <div class="deal-timer-pill">
+        <div class="grid-3 deals2-grid">
+          ${DEAL_CARDS.map((p, i) => `
+            <article class="voucher" style="--c1:${p.c1};--c2:${p.c2};--i:${i};">
+              <div class="voucher-top">
+                <span class="voucher-shine" aria-hidden="true"></span>
+                <span class="voucher-ring voucher-ring--1" aria-hidden="true"></span>
+                <span class="voucher-ring voucher-ring--2" aria-hidden="true"></span>
+                <div class="voucher-head">
+                  <span class="voucher-ic">${icon('tag', 16)}</span>
+                  <div class="voucher-timer">
                     <span class="deal-timer-dot"></span>
-                    ${icon('clock', 12)}
-                    <span class="deal-timer" data-deal-id="${p.id}">Ends in ${formatDealCountdown(p)}</span>
+                    <span class="deal-timer" data-deal-id="${p.id}">${renderDealTimerHTML(p)}</span>
                   </div>
                 </div>
-                <h3 class="font-extrabold mb-2" style="font-size:1.08rem;">${p.title}</h3>
-                <p class="text-sm mb-4" style="color:rgba(255,255,255,0.86);">${p.desc}</p>
-                <div class="deal-progress-wrap">
-                  <div class="deal-progress-meta">
-                    <span>${p.claimedPct}% claimed</span>
-                    <span>Hurry!</span>
-                  </div>
-                  <div class="deal-progress-bar">
-                    <div class="deal-progress-fill" style="width:${p.claimedPct}%;"></div>
-                  </div>
-                </div>
-                <div class="flex items-center justify-between gap-2">
-                  <button type="button" class="promo-code-btn" onclick="copyPromo('${p.code}')">
-                    ${p.code} ${icon('copy', 13)}
-                  </button>
-                  <span class="text-xs font-bold" style="color:rgba(255,255,255,0.9);">${p.endText}</span>
+                <div class="voucher-big"><span>${p.big}</span><small>${p.bigSub}</small></div>
+                <h3 class="voucher-title">${p.title}</h3>
+                <p class="voucher-desc">${p.desc}</p>
+                <div class="voucher-progress">
+                  <div class="deal-progress-meta"><span>${p.claimedPct}% claimed</span><span>🔥 Hurry!</span></div>
+                  <div class="voucher-bar"><div class="voucher-fill" style="width:${p.claimedPct}%;"></div></div>
                 </div>
               </div>
-            </div>
+              <div class="voucher-cut" aria-hidden="true"></div>
+              <div class="voucher-bottom">
+                <button type="button" class="voucher-code" onclick="copyPromo('${p.code}')" title="Copy code">
+                  <span class="voucher-code-txt">${p.code}</span>
+                  <span class="voucher-copy">${icon('copy', 13)} Copy</span>
+                </button>
+                <span class="voucher-left">${p.endText}</span>
+              </div>
+            </article>
           `).join('')}
         </div>
       </div>
     </section>
 
     <!-- How it works -->
-    <section class="section section-white">
+    <section class="section section-white how2" style="--fx-t:${heroPhase};">
       <div class="container">
-        <div style="text-align:center;margin-bottom:36px;">
-          <h2 class="section-title">How it works</h2>
+        <div class="why-head">
+          <span class="why-eyebrow"><span class="why-eyebrow-star">${heroSparkle}</span> Easy as 1-2-3</span>
+          <h2 class="section-title why-title">How it <span class="why-brand">works</span></h2>
           <p class="section-sub">Three simple steps from search to boarding</p>
         </div>
-        <div class="grid-3">
-          ${steps.map((s, idx) => `
-            <div class="step-box">
-              <div class="step-icon-wrap">
-                ${icon(s.ic, 28)}
-                <span class="step-num">${idx + 1}</span>
+        <div class="how2-steps">
+          <div class="how2-track" aria-hidden="true">
+            <span class="how2-track-line"></span>
+            <span class="how2-bus">${icon('bus', 16)}</span>
+          </div>
+          ${steps.map((st, idx) => `
+            <div class="how2-step" style="--c1:${st.c1};--c2:${st.c2};--i:${idx};">
+              <div class="how2-icon">
+                <span class="how2-icon-ring" aria-hidden="true"></span>
+                <span class="how2-icon-core">${icon(st.ic, 30)}</span>
+                <span class="how2-num">${idx + 1}</span>
               </div>
-              <h3 class="font-bold mb-2">${s.title}</h3>
-              <p class="text-sm text-muted" style="max-width:290px;">${s.desc}</p>
+              <div class="how2-card">
+                <span class="how2-label">Step 0${idx + 1}</span>
+                <h3 class="how2-title">${st.title}</h3>
+                <p class="how2-desc">${st.desc}</p>
+                ${st.chips ? `<div class="how2-chips">${st.chips.map(c => `<span>${c}</span>`).join('')}</div>` : ''}
+              </div>
             </div>
           `).join('')}
         </div>
       </div>
     </section>
 
-    <!-- Rider Reviews (Continuous Auto-Scrolling Marquee) -->
-    <section class="section">
-      <div class="container">
-        <div class="section-hdr">
+    <!-- Rider Reviews (2 hàng chạy ngược chiều) -->
+    <section class="section reviews2" style="--fx-t:${heroPhase};">
+      <div class="reviews2-bg" aria-hidden="true">
+        <span class="why-blob why-blob--1"></span>
+        <span class="why-blob why-blob--2"></span>
+      </div>
+      <div class="container reviews2-inner">
+        <div class="section-hdr reviews2-hdr">
           <div>
-            <h2 class="section-title">What riders say</h2>
-            <div class="mt-2 flex items-center gap-2">
-              ${renderStars(4.8)}
-              <span class="text-sm text-muted">Based on 18,400+ verified Vietnam trip reviews</span>
+            <span class="why-eyebrow"><span class="why-eyebrow-star">${heroSparkle}</span> Rider stories</span>
+            <h2 class="section-title routes-title">What riders <span class="why-brand">say</span></h2>
+            <p class="section-sub">Stories from travelers across Vietnam — from the Mekong Delta to the northern mountains</p>
+          </div>
+          <div class="reviews2-score">
+            <div class="reviews2-score-num">4.8</div>
+            <div>
+              <div class="reviews2-stars">${'<span>★</span>'.repeat(5)}</div>
+              <div class="reviews2-score-lbl">Based on <strong>18,400+</strong> verified Vietnam trip reviews</div>
             </div>
           </div>
         </div>
-        <div class="testimonial-marquee" aria-label="Verified rider reviews">
-          <div class="testimonial-track">
-            ${[...TESTIMONIALS, ...TESTIMONIALS].map(t => `
-              <article class="card p-6 testimonial-item">
-                <div>
-                  ${renderStars(t.rating)}
-                  <p class="text-sm mt-3 mb-4" style="line-height:1.6;">“${t.text}”</p>
-                </div>
-                <div class="flex items-center gap-3">
-                  <div style="width:38px;height:38px;border-radius:50%;background:${t.bg};color:#fff;font-size:0.78rem;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;">${t.avatar}</div>
-                  <div>
-                    <div class="text-sm font-bold">${t.name}</div>
-                    <div class="text-xs text-muted">${t.location}</div>
+      </div>
+
+      ${[TESTIMONIALS, [...TESTIMONIALS].reverse()].map((list, row) => `
+        <div class="reviews2-marquee" aria-label="Rider reviews">
+          <div class="reviews2-track ${row === 1 ? 'reviews2-track--rev' : ''}">
+            ${[...list, ...list].map(t => `
+              <article class="review-card" style="--av:${t.bg};">
+                <span class="review-quote" aria-hidden="true">“</span>
+                <div class="review-stars">${'<span>★</span>'.repeat(t.rating)}${'<span class="off">★</span>'.repeat(5 - t.rating)}</div>
+                <p class="review-text">${t.text}</p>
+                <div class="review-foot">
+                  <span class="review-avatar">${t.avatar}${t.photo ? `<img src="${t.photo}" alt="${t.name}" loading="lazy" onerror="this.remove()"/>` : ''}</span>
+                  <div style="min-width:0;">
+                    <div class="review-name">${t.name}</div>
+                    <div class="review-loc">${icon('mapPin', 11)} ${t.location}</div>
                   </div>
                 </div>
               </article>
             `).join('')}
           </div>
         </div>
-      </div>
+      `).join('')}
     </section>
 
     <!-- Operator Partners Bar -->
-    <section class="partners-strip">
+    <section class="partners-strip partners2">
       <div class="container">
-        <p class="text-xs font-bold text-muted" style="text-align:center;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:20px;">Our verified Vietnam operator partners</p>
+        <p class="partners2-title"><span>Our verified Vietnam operator partners</span></p>
         <div class="partners-list">
           ${PARTNERS.map(p => `
-            <div class="partner-pill">
-              <span class="partner-badge" style="background:${p.color};">${p.initials}</span>
+            ${PARTNER_LOGO_OK[p.logo] ? `
+            <div class="partner-pill partner-pill--logo" title="${p.name}">
+              <img class="partner-logo" src="${p.logo}" alt="${p.name}" loading="lazy" />
+            </div>` : `
+            <div class="partner-pill partner2-pill" style="--pc:${p.color};">
+              <span class="partner-badge">${p.initials}</span>
               <span>${p.name}</span>
-            </div>
+            </div>`}
           `).join('')}
         </div>
       </div>
     </section>
 
-    <!-- Mobile App Promo Banner -->
-    <section class="section">
-      <div class="container">
-        <div class="app-banner">
-          <div class="promo-circle-1" style="width:180px;height:180px;right:-40px;top:-40px;"></div>
-          <div style="position:relative;max-width:560px;">
-            <h2 style="font-size:1.75rem;font-weight:800;line-height:1.25;margin-bottom:10px;">Travel smarter with the H Coach app</h2>
-            <p class="text-sm mb-4" style="color:rgba(255,255,255,0.78);line-height:1.6;">
-              Manage bookings offline, track your coach live along Vietnam's highways, and unlock exclusive app-only fares on iOS and Android.
-            </p>
-            <div class="flex gap-3" style="flex-wrap:wrap;">
-              <button type="button" class="app-store-btn" style="background:#fff;color:var(--navy);" onclick="showToast('H Coach for iOS — App Store link copied!', 'info')">
-                ${icon('smartphone', 16)} App Store
-              </button>
-              <button type="button" class="app-store-btn" style="background:rgba(255,255,255,0.14);color:#fff;border:1px solid rgba(255,255,255,0.28);" onclick="showToast('H Coach for Android — Google Play link copied!', 'info')">
-                ${icon('smartphone', 16)} Google Play
-              </button>
-            </div>
-          </div>
-          <div style="position:relative;background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.22);border-radius:18px;padding:18px 20px;text-align:center;">
-            <div style="background:#fff;padding:8px;border-radius:12px;display:inline-block;">
-              ${renderQrSvg('HCOACH-VN-APP', 92)}
-            </div>
-            <div class="text-xs mt-2" style="color:rgba(255,255,255,0.75);font-weight:600;">Scan to download</div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Footer -->
-    <footer id="footer-section" class="footer">
-      <div class="container">
-        <div class="footer-grid">
-          <div class="footer-col-full">
-            <div class="flex items-center gap-2 mb-3">
-              <span class="brand-badge">H</span>
-              <span style="font-size:1.15rem;font-weight:800;">Coach</span>
-            </div>
-            <p class="text-sm" style="color:rgba(255,255,255,0.6);max-width:260px;">
-              Vietnam's friendliest intercity coach booking platform.
-            </p>
-          </div>
-          <div>
-            <h4 class="font-bold text-sm mb-3">Company</h4>
-            <ul class="footer-links">
-              <li><a href="javascript:void(0)" onclick="showToast('H Coach connects all 63 provinces across Vietnam.', 'info')">About us</a></li>
-              <li><a href="javascript:void(0)">Careers</a></li>
-              <li><a href="javascript:void(0)">Press</a></li>
-              <li><a href="javascript:void(0)">Travel blog</a></li>
-            </ul>
-          </div>
-          <div>
-            <h4 class="font-bold text-sm mb-3">Support</h4>
-            <ul class="footer-links">
-              <li><a href="javascript:void(0)" onclick="showToast('24/7 Vietnam Hotline: 1900 6868', 'info')">24/7 Hotline: 1900 6868</a></li>
-              <li><a href="javascript:void(0)">Help center</a></li>
-              <li><a href="javascript:void(0)">Safety standards</a></li>
-              <li><a href="javascript:void(0)">Accessibility</a></li>
-            </ul>
-          </div>
-          <div>
-            <h4 class="font-bold text-sm mb-3">Legal</h4>
-            <ul class="footer-links">
-              <li><a href="javascript:void(0)">Privacy policy</a></li>
-              <li><a href="javascript:void(0)">Terms of service</a></li>
-              <li><a href="javascript:void(0)">Refund policy</a></li>
-            </ul>
-          </div>
-        </div>
-        <div style="border-top:1px solid rgba(255,255,255,0.1);padding-top:20px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;font-size:0.82rem;color:rgba(255,255,255,0.45);">
-          <span>© 2026 H Coach Vietnam. All rights reserved.</span>
-          <span class="flex items-center gap-2">${icon('globe', 14)} English (VN) — VND (₫)</span>
-        </div>
-      </div>
-    </footer>
+    <!-- Mobile App Promo Banner + Footer (js/screens/16-info-pages.js) -->
+    ${renderAppBanner()}
+    ${renderFooter()}
   `;
+}
+
+// Đếm số từ 0 lên cho các chỉ số ở banner (chỉ chạy 1 lần khi mở trang)
+function heroCountUp() {
+  const els = document.querySelectorAll('.hero-stat-val[data-count]');
+  const dur = 1400;
+  const t0 = performance.now();
+  const step = (now) => {
+    const p = Math.min(1, (now - t0) / dur);
+    const ease = 1 - Math.pow(1 - p, 3);
+    document.querySelectorAll('.hero-stat-val[data-count]').forEach(el => {
+      const target = parseFloat(el.dataset.count);
+      const dec = parseInt(el.dataset.decimals, 10) || 0;
+      el.textContent = (target * ease).toFixed(dec) + (el.dataset.suffix || '');
+    });
+    if (p < 1) requestAnimationFrame(step);
+  };
+  if (els.length) requestAnimationFrame(step);
 }

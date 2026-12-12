@@ -29,6 +29,8 @@ function saveSession(auth) {
 function clearSession() {
   try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
   state.authUser = null;
+  state.account = null;     // dữ liệu tài khoản / quản lý của người vừa đăng xuất
+  state.manage = null;
   state.myTrips = [];       // vé của tài khoản không để lại trên màn hình
   state.lastBooking = null;
 }
@@ -37,6 +39,22 @@ function clearSession() {
 function apiError(message, status, code, errors) {
   return Object.assign(new Error(message), { status, code, errors: errors || [] });
 }
+
+// Ghi lại thông tin người dùng sau khi họ sửa hồ sơ (token giữ nguyên)
+function updateSessionUser(user) {
+  const s = readSession();
+  if (s) saveSession({ ...s, user });
+}
+
+const FIELD_LABELS = {
+  email: 'Email', password: 'Password', fullName: 'Full name', phone: 'Phone number',
+  currentPassword: 'Current password', newPassword: 'New password'
+};
+// "newPassword" -> "New password"
+const fieldLabel = (f) => FIELD_LABELS[f] || f.replace(/([A-Z])/g, ' $1').replace(/^./, c => c.toUpperCase()).replace(/ (\w)/g, (m) => m.toLowerCase());
+const errorText = (err) => (err.errors && err.errors.length
+  ? err.errors.map(x => `${fieldLabel(x.field)}: ${x.message}`).join('. ')
+  : err.message);
 
 async function request(path, { method = 'GET', body, token } = {}) {
   const headers = {};

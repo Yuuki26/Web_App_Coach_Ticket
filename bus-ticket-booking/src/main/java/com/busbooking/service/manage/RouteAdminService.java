@@ -65,7 +65,7 @@ public class RouteAdminService {
     public RouteDtos.Response create(RouteDtos.Request req) {
         String origin = req.origin().trim();
         String destination = req.destination().trim();
-        if (routes.existsByOriginIgnoreCaseAndDestinationIgnoreCase(origin, destination)) {
+        if (exists(origin, destination, req)) {
             throw duplicate(origin, destination);
         }
         Route route = routes.save(new Route(origin, destination, req.originStation().trim(),
@@ -83,7 +83,9 @@ public class RouteAdminService {
         String origin = req.origin().trim();
         String destination = req.destination().trim();
         boolean renamed = !origin.equalsIgnoreCase(route.getOrigin()) || !destination.equalsIgnoreCase(route.getDestination());
-        if (renamed && routes.existsByOriginIgnoreCaseAndDestinationIgnoreCase(origin, destination)) {
+        boolean movedStation = !req.originStation().trim().equalsIgnoreCase(route.getOriginStation())
+                || !req.destinationStation().trim().equalsIgnoreCase(route.getDestinationStation());
+        if ((renamed || movedStation) && exists(origin, destination, req)) {
             throw duplicate(origin, destination);
         }
         if (renamed && upcomingTrips(route) > 0) {
@@ -144,8 +146,15 @@ public class RouteAdminService {
         return trips.countByRouteAndStatusAndDepartureTimeAfter(route, TripStatus.SCHEDULED, LocalDateTime.now());
     }
 
+    /** Two routes may join the same cities, but not the same two stations. */
+    private boolean exists(String origin, String destination, RouteDtos.Request req) {
+        return routes.existsByOriginIgnoreCaseAndDestinationIgnoreCaseAndOriginStationIgnoreCaseAndDestinationStationIgnoreCase(
+                origin, destination, req.originStation().trim(), req.destinationStation().trim());
+    }
+
     private static ApiException duplicate(String origin, String destination) {
-        return new ApiException(ErrorCode.DUPLICATE, "A route " + origin + " → " + destination + " already exists");
+        return new ApiException(ErrorCode.DUPLICATE,
+                "A route " + origin + " → " + destination + " between these stations already exists");
     }
 
     private RouteDtos.Response toResponse(Route r) {

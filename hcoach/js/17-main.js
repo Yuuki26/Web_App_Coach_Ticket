@@ -15,6 +15,8 @@ function render() {
     case 'confirmation': content = renderConfirmationScreen(); break;
     case 'trips': content = renderMyTripsScreen(); break;
     case 'page': content = renderInfoPage(); break;
+    case 'account': content = renderAccountScreen(); break;
+    case 'manage': content = renderManageScreen(); break;
     default: content = renderHomeScreen();
   }
 
@@ -44,6 +46,4 @@ document.addEventListener('DOMContentLoaded', () => {
   verifyEmailFromLink();
   heroCountUp();
   loadDestinationPhotos();
-  preloadPartnerLogos();
-  startDealCountdown();
 });

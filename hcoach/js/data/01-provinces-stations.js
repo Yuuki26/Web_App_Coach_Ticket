@@ -1,45 +1,49 @@
 /* =========================================================================
- * 1. ALL 63 PROVINCES & MUNICIPALITIES OF VIETNAM + REAL BUS STATIONS
+ * 1. ALL 34 PROVINCES & MUNICIPALITIES OF VIETNAM + REAL BUS STATIONS
  * ========================================================================= */
 const ALL_PROVINCES_VN = [
-  'An Giang', 'Ba Ria - Vung Tau', 'Bac Giang', 'Bac Kan', 'Bac Lieu',
-  'Bac Ninh', 'Ben Tre', 'Binh Dinh (Quy Nhon)', 'Binh Duong', 'Binh Phuoc',
-  'Binh Thuan (Mui Ne)', 'Ca Mau', 'Can Tho', 'Cao Bang', 'Da Nang',
-  'Dak Lak (Buon Ma Thuot)', 'Dak Nong', 'Dien Bien', 'Dong Nai', 'Dong Thap',
-  'Gia Lai (Pleiku)', 'Ha Giang', 'Ha Nam', 'Ha Tinh', 'Hai Duong',
-  'Hai Phong', 'Hanoi', 'Hau Giang', 'Ho Chi Minh City', 'Hoa Binh',
-  'Hung Yen', 'Khanh Hoa (Nha Trang)', 'Kien Giang (Phu Quoc)', 'Kon Tum', 'Lai Chau',
-  'Lam Dong (Da Lat)', 'Lang Son', 'Lao Cai (Sa Pa)', 'Long An', 'Nam Dinh',
-  'Nghe An (Vinh)', 'Ninh Binh', 'Ninh Thuan (Phan Rang)', 'Phu Tho', 'Phu Yen (Tuy Hoa)',
-  'Quang Binh (Dong Hoi)', 'Quang Nam (Hoi An)', 'Quang Ngai', 'Quang Ninh (Ha Long)', 'Quang Tri',
-  'Soc Trang', 'Son La', 'Tay Ninh', 'Thai Binh', 'Thai Nguyen',
-  'Thanh Hoa', 'Thua Thien Hue', 'Tien Giang', 'Tra Vinh', 'Tuyen Quang',
-  'Vinh Long', 'Vinh Phuc', 'Yen Bai'
+  'An Giang', 'Bac Ninh', 'Ca Mau', 'Can Tho', 'Cao Bang', 'Da Nang',
+  'Dak Lak', 'Dien Bien', 'Dong Nai', 'Dong Thap', 'Gia Lai', 'Ha Tinh',
+  'Hai Phong', 'Hanoi', 'Ho Chi Minh City', 'Hue', 'Hung Yen', 'Khanh Hoa',
+  'Lai Chau', 'Lam Dong', 'Lang Son', 'Lao Cai', 'Nghe An', 'Ninh Binh',
+  'Phu Tho', 'Quang Ngai', 'Quang Ninh', 'Quang Tri', 'Son La', 'Tay Ninh',
+  'Thai Nguyen', 'Thanh Hoa', 'Tuyen Quang', 'Vinh Long'
 ];
 
 const FEATURED_CITIES = [
-  'Ho Chi Minh City', 'Lam Dong (Da Lat)', 'Ba Ria - Vung Tau', 'Can Tho',
-  'Khanh Hoa (Nha Trang)', 'Binh Thuan (Phan Thiet)', 'An Giang (Chau Doc)', 'Ca Mau'
+  'Ho Chi Minh City', 'Lam Dong', 'Khanh Hoa', 'Can Tho',
+  'An Giang', 'Ca Mau', 'Hanoi', 'Da Nang'
 ];
 
-// Extra search aliases so both Vietnamese (with/without tones) & English queries match
+// Gõ tên tỉnh cũ hoặc thị xã, thành phố quen thuộc vẫn ra tỉnh mới
 const CITY_SEARCH_ALIASES = {
-  'Ho Chi Minh City': 'sai gon saigon hcm tphcm tp ho chi minh',
+  'Ho Chi Minh City': 'sai gon saigon hcm tphcm tp ho chi minh binh duong ba ria vung tau',
   'Hanoi': 'ha noi hn',
-  'Da Nang': 'da nang danang',
-  'Lam Dong (Da Lat)': 'da lat dalat lam dong',
-  'Lao Cai (Sa Pa)': 'sapa sa pa lao cai',
-  'Khanh Hoa (Nha Trang)': 'nha trang khanh hoa',
-  'Thua Thien Hue': 'hue thua thien hue',
-  'Quang Ninh (Ha Long)': 'ha long halong quang ninh',
-  'Kien Giang (Phu Quoc)': 'phu quoc rach gia kien giang',
-  'Quang Nam (Hoi An)': 'hoi an quang nam',
-  'Binh Thuan (Phan Thiet)': 'mui ne phan thiet binh thuan',
-  'An Giang (Chau Doc)': 'chau doc an giang',
-  'Kien Giang (Rach Gia)': 'rach gia kien giang',
-  'Ba Ria - Vung Tau': 'vung tau',
-  'Ca Mau': 'ca mau',
-  'Can Tho': 'can tho'
+  'Da Nang': 'da nang danang quang nam hoi an',
+  'Hai Phong': 'haiphong hai duong',
+  'Can Tho': 'soc trang hau giang vi thanh',
+  'Hue': 'thua thien hue',
+  'An Giang': 'kien giang rach gia chau doc long xuyen phu quoc',
+  'Bac Ninh': 'bac giang',
+  'Ca Mau': 'bac lieu',
+  'Dak Lak': 'daklak buon ma thuot phu yen tuy hoa',
+  'Dong Nai': 'bien hoa binh phuoc dong xoai',
+  'Dong Thap': 'tien giang my tho cao lanh',
+  'Gia Lai': 'pleiku binh dinh quy nhon',
+  'Hung Yen': 'thai binh',
+  'Khanh Hoa': 'nha trang ninh thuan phan rang',
+  'Lam Dong': 'da lat dalat dak nong gia nghia binh thuan phan thiet mui ne',
+  'Lao Cai': 'sapa sa pa yen bai',
+  'Nghe An': 'vinh',
+  'Ninh Binh': 'ha nam phu ly nam dinh',
+  'Phu Tho': 'viet tri vinh phuc vinh yen hoa binh',
+  'Quang Ngai': 'kon tum',
+  'Quang Ninh': 'ha long halong',
+  'Quang Tri': 'quang binh dong hoi dong ha',
+  'Tay Ninh': 'long an',
+  'Thai Nguyen': 'bac kan',
+  'Tuyen Quang': 'ha giang',
+  'Vinh Long': 'ben tre tra vinh'
 };
 
 function normalizeSearch(str) {

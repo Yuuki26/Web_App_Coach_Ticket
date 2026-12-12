@@ -6,7 +6,8 @@ import java.math.BigDecimal;
 
 /** A direction of travel between two cities, e.g. TP. Hồ Chí Minh → Đà Lạt. */
 @Entity
-@Table(name = "routes", uniqueConstraints = @UniqueConstraint(columnNames = {"origin", "destination"}))
+@Table(name = "routes", uniqueConstraints = @UniqueConstraint(
+        columnNames = {"origin", "destination", "originStation", "destinationStation"}))
 public class Route extends Auditable {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

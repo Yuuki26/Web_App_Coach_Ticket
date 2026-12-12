@@ -34,8 +34,16 @@ function renderHeader() {
             ${icon('ticket', 16)} My Trips
           </button>
           ${state.authUser ? `
-            <button type="button" class="btn btn-sm ${isHome ? 'btn-primary' : 'btn-outline'}" onclick="logoutUser()" title="Click to log out">
-              ${icon('user', 16)} ${escapeHtml(state.authUser.name)}
+            ${isStaff() ? `
+              <button type="button" class="nav-link" onclick="navigate('manage')" title="Management">
+                ${icon('sliders', 16)} <span class="hdr-lbl">Manage</span>
+              </button>
+            ` : ''}
+            <button type="button" class="btn btn-sm ${isHome ? 'btn-primary' : 'btn-outline'}" onclick="navigate('account')" title="My account">
+              ${icon('user', 16)} <span class="hdr-name" data-no-i18n>${escapeHtml(state.authUser.name)}</span>
+            </button>
+            <button type="button" class="nav-link hdr-logout" onclick="logoutUser()" title="Log out" aria-label="Log out">
+              ${icon('logout', 16)} <span class="hdr-lbl">Log out</span>
             </button>
           ` : `
             <button type="button" class="btn btn-sm ${isHome ? 'btn-primary' : 'btn-navy'}" onclick="openAuthModal()">
@@ -61,7 +69,9 @@ function renderHeader() {
           <button type="button" class="mobile-drawer-link" onclick="openLangModal(event)">${icon('globe', 16)} Language <span class="drawer-lang" data-no-i18n>${state.lang === 'vi' ? 'Tiếng Việt' : 'English'}</span></button>
           <div class="mt-2">
             ${state.authUser ? `
-              <button type="button" class="btn btn-outline btn-full" onclick="state.mobileMenuOpen=false; logoutUser();">${icon('user', 16)} Log out (${escapeHtml(state.authUser.name)})</button>
+              ${isStaff() ? `<button type="button" class="mobile-drawer-link" onclick="navigate('manage');">${icon('sliders', 16)} Manage</button>` : ''}
+              <button type="button" class="mobile-drawer-link" onclick="navigate('account');">${icon('user', 16)} My account <span class="drawer-lang" data-no-i18n>${escapeHtml(state.authUser.name)}</span></button>
+              <button type="button" class="btn btn-outline btn-full mt-2" onclick="state.mobileMenuOpen=false; logoutUser();">${icon('logout', 16)} Log out</button>
             ` : `
               <button type="button" class="btn btn-primary btn-full" onclick="state.mobileMenuOpen=false; openAuthModal();">${icon('user', 16)} Log in / Sign up</button>
             `}

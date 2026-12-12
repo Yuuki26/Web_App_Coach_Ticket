@@ -1,28 +1,56 @@
 /* =========================================================================
- * 2. POPULAR ROUTES, OPERATORS, REVIEWS & PROMOS (100% VIETNAM DATA)
+ * 2. POPULAR ROUTES & PROMOS
  * ========================================================================= */
 const POPULAR_ROUTES = [
   {
     slug: 'dalat',
     from: 'Ho Chi Minh City',
-    to: 'Lam Dong (Da Lat)',
+    to: 'Lam Dong',
     duration: '7h 00m',
     fromPrice: 280000,
-    tag: 'Most Popular',
     enTitle: 'Da_Lat',
     viTitle: 'Đà_Lạt',
     altTitle: 'Xuan_Huong_Lake'
   },
   {
-    slug: 'vungtau',
+    slug: 'sapa',
+    from: 'Hanoi',
+    to: 'Lao Cai',
+    duration: '6h 00m',
+    fromPrice: 280000,
+    enTitle: 'Sa_Pa',
+    viTitle: 'Sa_Pa',
+    altTitle: 'Fansipan'
+  },
+  {
+    slug: 'nhatrang',
     from: 'Ho Chi Minh City',
-    to: 'Ba Ria - Vung Tau',
+    to: 'Khanh Hoa',
+    duration: '8h 30m',
+    fromPrice: 290000,
+    enTitle: 'Nha_Trang',
+    viTitle: 'Nha_Trang',
+    altTitle: 'Nha_Trang_Bay'
+  },
+  {
+    slug: 'haiphong',
+    from: 'Hanoi',
+    to: 'Hai Phong',
+    duration: '2h 15m',
+    fromPrice: 120000,
+    enTitle: 'Haiphong',
+    viTitle: 'Hải_Phòng',
+    altTitle: 'Hai_Phong'
+  },
+  {
+    slug: 'hue',
+    from: 'Da Nang',
+    to: 'Hue',
     duration: '2h 30m',
-    fromPrice: 160000,
-    tag: 'Hot Deal',
-    enTitle: 'Vung_Tau',
-    viTitle: 'Vũng_Tàu',
-    altTitle: 'Christ_of_Vung_Tau'
+    fromPrice: 110000,
+    enTitle: 'Imperial_City_of_Huế',
+    viTitle: 'Kinh_thành_Huế',
+    altTitle: 'Meridian_Gate'
   },
   {
     slug: 'cantho',
@@ -30,43 +58,9 @@ const POPULAR_ROUTES = [
     to: 'Can Tho',
     duration: '3h 30m',
     fromPrice: 165000,
-    tag: null,
     enTitle: 'Can_Tho',
     viTitle: 'Cần_Thơ',
     altTitle: 'Can_Tho_Bridge'
-  },
-  {
-    slug: 'nhatrang',
-    from: 'Ho Chi Minh City',
-    to: 'Khanh Hoa (Nha Trang)',
-    duration: '8h 30m',
-    fromPrice: 290000,
-    tag: null,
-    enTitle: 'Nha_Trang',
-    viTitle: 'Nha_Trang',
-    altTitle: 'Nha_Trang_Bay'
-  },
-  {
-    slug: 'phanthiet',
-    from: 'Ho Chi Minh City',
-    to: 'Binh Thuan (Phan Thiet)',
-    duration: '4h 00m',
-    fromPrice: 190000,
-    tag: null,
-    enTitle: 'Phan_Thiet',
-    viTitle: 'Phan_Thiết',
-    altTitle: 'Mũi_Né'
-  },
-  {
-    slug: 'chaudoc',
-    from: 'Ho Chi Minh City',
-    to: 'An Giang (Chau Doc)',
-    duration: '6h 00m',
-    fromPrice: 220000,
-    tag: null,
-    enTitle: 'Châu_Đốc',
-    viTitle: 'Châu_Đốc',
-    altTitle: 'Sam_Mountain'
   }
 ];
 
@@ -83,156 +77,27 @@ const PROMO_CODES = {
 
 const DEAL_CARDS = [
   {
-    id: 'deal-firstride',
     code: 'FIRSTRIDE',
-    title: '10% off your first ride',
-    desc: 'New to H Coach Vietnam? Save instantly on any intercity route.',
-    bg: '#FF7A1A',
+    title: '10% off your trip',
+    desc: 'Works on any route, with no minimum fare.',
     c1: '#FFB347', c2: '#FF5E00', big: '10%', bigSub: 'OFF',
-    claimedPct: 84,
-    endText: 'New riders',
-    durationMs: ((2 * 60 + 48) * 60 + 19) * 1000,
-    expiresAt: Date.now() + (((2 * 60 + 48) * 60 + 19) * 1000)
+    endText: 'No minimum'
   },
   {
-    id: 'deal-weekend15',
     code: 'WEEKEND',
     title: '15% off bigger fares',
     desc: 'Valid on any trip with a fare of 300,000₫ or more.',
-    bg: '#0F4C81',
     c1: '#4FA3F7', c2: '#123F9E', big: '15%', bigSub: 'OFF',
-    claimedPct: 76,
-    endText: 'Limited offer',
-    durationMs: ((5 * 60 + 19) * 60 + 42) * 1000,
-    expiresAt: Date.now() + (((5 * 60 + 19) * 60 + 42) * 1000)
+    endText: 'Limited time'
   },
   {
-    id: 'deal-dalat50k',
     code: 'TET2027',
     title: '20% off Tết 2027 travel',
     desc: 'Usable from 20 January to 20 February 2027.',
-    bg: '#059669',
     c1: '#3EE0A8', c2: '#047857', big: '20%', bigSub: 'OFF',
-    claimedPct: 91,
-    endText: 'Tết season',
-    durationMs: ((0 * 60 + 44) * 60 + 55) * 1000,
-    expiresAt: Date.now() + (((0 * 60 + 44) * 60 + 55) * 1000)
+    endText: 'Tết season'
   }
 ];
-
-let dealTimerInterval = null;
-
-function formatDealCountdown(deal) {
-  let remaining = deal.expiresAt - Date.now();
-  if (remaining <= 0) {
-    deal.expiresAt = Date.now() + deal.durationMs;
-    remaining = deal.durationMs;
-  }
-  const totalSec = Math.floor(remaining / 1000);
-  const hrs = String(Math.floor(totalSec / 3600)).padStart(2, '0');
-  const mins = String(Math.floor((totalSec % 3600) / 60)).padStart(2, '0');
-  const secs = String(totalSec % 60).padStart(2, '0');
-  return `${hrs}:${mins}:${secs}`;
-}
-
-// Đồng hồ đếm ngược dạng ô số (giờ : phút : giây). Ô giây có hiệu ứng nảy mỗi giây.
-function renderDealTimerHTML(deal) {
-  const [h, m, s] = formatDealCountdown(deal).split(':');
-  return `<span class="dt-seg">${h}<small>h</small></span><i>:</i><span class="dt-seg">${m}<small>m</small></span><i>:</i><span class="dt-seg dt-seg--s">${s}<small>s</small></span>`;
-}
-
-function updateDealTimers() {
-  const nodes = document.querySelectorAll('.deal-timer[data-deal-id]');
-  if (!nodes.length) return;
-  nodes.forEach((el) => {
-    const deal = DEAL_CARDS.find(d => d.id === el.getAttribute('data-deal-id'));
-    if (deal) {
-      el.innerHTML = renderDealTimerHTML(deal);
-    }
-  });
-}
-
-function startDealCountdown() {
-  if (dealTimerInterval) clearInterval(dealTimerInterval);
-  dealTimerInterval = setInterval(updateDealTimers, 1000);
-}
-
-// photo (không bắt buộc): đường dẫn ảnh THẬT của khách, ví dụ 'img/reviewers/minh-anh.jpg'.
-// Chỉ dùng ảnh khách đã đồng ý cho đăng cùng nhận xét thật của họ. Không có ảnh → hiện chữ viết tắt.
-const TESTIMONIALS = [
-  {
-    name: 'Minh Anh Nguyen',
-    location: 'Ho Chi Minh City',
-    rating: 5,
-    avatar: 'MN',
-    bg: '#0F4C81',
-    text: 'Booked a sleeper coach from Ho Chi Minh City to Da Lat in under a minute. Picked my lower-deck berth, paid via VietQR, and boarded smoothly with the QR e-ticket!'
-  },
-  {
-    name: 'David Miller',
-    location: 'Hanoi → Sa Pa',
-    rating: 5,
-    avatar: 'DM',
-    bg: '#059669',
-    text: 'Took the Sao Viet VIP Limousine from Hanoi to Sa Pa. Spacious reclining seats, fast Wi-Fi, USB charging at every seat, and a super smooth ride up the mountain.'
-  },
-  {
-    name: 'Thu Ha Le',
-    location: 'Da Nang',
-    rating: 5,
-    avatar: 'TL',
-    bg: '#6366F1',
-    text: 'Transparent VND pricing with zero hidden fees. My Da Nang to Hue trip departed right on schedule and the driver was courteous and professional.'
-  },
-  {
-    name: 'Sarah Jenkins',
-    location: 'Nha Trang',
-    rating: 5,
-    avatar: 'SJ',
-    bg: '#FF7A1A',
-    text: 'Loved how easy it was to compare Phuong Trang and Thanh Buoi coaches to Nha Trang. The interactive seat map made choosing window seats effortless.'
-  },
-  {
-    name: 'Quoc Huy Pham',
-    location: 'Can Tho',
-    rating: 5,
-    avatar: 'QP',
-    bg: '#0D9488',
-    text: 'I commute weekly between Ho Chi Minh City and Can Tho. Instant e-tickets and reliable departure times make H Coach my go-to booking platform.'
-  },
-  {
-    name: 'Lucas Moreau',
-    location: 'Ha Long Bay',
-    rating: 4,
-    avatar: 'LM',
-    bg: '#D97706',
-    text: 'Had to reschedule my Hanoi to Ha Long trip last minute—free cancellation over 24 hours before departure worked seamlessly. Great customer support!'
-  }
-];
-
-// logo: đường dẫn file logo chính thức (đặt trong img/partners/). Nếu file chưa có hoặc lỗi,
-// trang tự hiển thị ô chữ viết tắt (initials + color) như cũ.
-const PARTNERS = [
-  { name: 'Phuong Trang Express', initials: 'PT', color: '#FF7A1A', logo: 'img/partners/phuong-trang.png' },
-  { name: 'Sao Viet Limousine',   initials: 'SV', color: '#0F4C81', logo: 'img/partners/sao-viet.png' },
-  { name: 'Hoang Long Coach',     initials: 'HL', color: '#059669', logo: 'img/partners/hoang-long.png' },
-  { name: 'Thanh Buoi Lines',     initials: 'TB', color: '#6366F1', logo: 'img/partners/thanh-buoi.png' },
-  { name: 'Hai Van Express',      initials: 'HV', color: '#D97706', logo: 'img/partners/hai-van.png' }
-];
-
-// Tải trước logo; chỉ logo nào tải được mới hiển thị (tránh nhấp nháy khi render() vẽ lại trang).
-const PARTNER_LOGO_OK = {};
-function preloadPartnerLogos() {
-  PARTNERS.forEach(p => {
-    if (!p.logo) return;
-    const img = new Image();
-    img.onload = () => {
-      PARTNER_LOGO_OK[p.logo] = true;
-      if (state.screen === 'home') render();
-    };
-    img.src = p.logo;
-  });
-}
 
 const AMENITIES = {
   wifi:     { label: 'Wi-Fi', icon: 'wifi' },

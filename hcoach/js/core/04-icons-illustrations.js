@@ -45,6 +45,7 @@ function icon(name, size = 16) {
     x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
     zap: '<path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/>',
     wallet: '<path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>',
+    logout: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/>',
     copy: '<rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>'
   };
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${paths[name] || ''}</svg>`;
@@ -455,28 +456,23 @@ function renderDestinationSvg(slug) {
   }
 }
 
-// Crisp deterministic QR Code SVG
+// Mã QR thật (thư viện js/vendor/qrcode.js): quét ra đúng mã đặt vé
 function renderQrSvg(code, size = 112) {
-  let cells = '';
-  const seed = (code || 'HC-VN-00000').split('').reduce((a, c) => a + c.charCodeAt(0), 0);
-  for (let r = 0; r < 11; r++) {
-    for (let c = 0; c < 11; c++) {
-      const inCorner = (r < 3 && c < 3) || (r < 3 && c > 7) || (r > 7 && c < 3);
-      if (inCorner) continue;
-      if (((r * 13 + c * 7 + seed) % 3) === 0 || ((r + c + seed) % 5) === 0) {
-        cells += `<rect x="${12 + c * 8}" y="${12 + r * 8}" width="6.5" height="6.5" rx="1" fill="#0F4C81"/>`;
-      }
+  const qr = qrcode(0, 'M');
+  qr.addData(String(code || ''));
+  qr.make();
+  const count = qr.getModuleCount();
+  const quiet = 3; // viền trắng để máy quét đọc được
+  let path = '';
+  for (let r = 0; r < count; r++) {
+    for (let c = 0; c < count; c++) {
+      if (qr.isDark(r, c)) path += `M${c + quiet} ${r + quiet}h1v1h-1z`;
     }
   }
+  const box = count + quiet * 2;
   return `
-    <svg width="${size}" height="${size}" viewBox="0 0 112 112" xmlns="http://www.w3.org/2000/svg" style="background:#fff;border-radius:10px;">
-      <rect x="10" y="10" width="24" height="24" rx="4" fill="none" stroke="#0F4C81" stroke-width="4"/>
-      <rect x="17" y="17" width="10" height="10" rx="2" fill="#0F4C81"/>
-      <rect x="78" y="10" width="24" height="24" rx="4" fill="none" stroke="#0F4C81" stroke-width="4"/>
-      <rect x="85" y="17" width="10" height="10" rx="2" fill="#0F4C81"/>
-      <rect x="10" y="78" width="24" height="24" rx="4" fill="none" stroke="#0F4C81" stroke-width="4"/>
-      <rect x="17" y="85" width="10" height="10" rx="2" fill="#0F4C81"/>
-      ${cells}
+    <svg width="${size}" height="${size}" viewBox="0 0 ${box} ${box}" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges" role="img" aria-label="QR code ${escapeHtml(String(code || ''))}" style="background:#fff;border-radius:10px;">
+      <path d="${path}" fill="#0F4C81"/>
     </svg>
   `;
 }

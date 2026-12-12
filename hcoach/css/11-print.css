@@ -1,0 +1,18 @@
+/* =========================================================================
+ * 11. IN VÉ / LƯU PDF
+ * Nút Download mở cửa sổ in; chỉ tấm vé được in ra.
+ * ========================================================================= */
+@media print {
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; animation: none !important; transition: none !important; }
+  body { background: #fff; min-height: 0; }
+
+  .header, .seat-topbar, .cf-hero, .cf-actions, .cf-tips, footer, #toast-container { display: none !important; }
+  .cf-wrap { margin: 0 auto !important; padding: 0 !important; }
+  .bpass { opacity: 1 !important; transform: none !important; box-shadow: none !important; border: 1px solid #cbd5e1; }
+
+  /* My Trips: khi đang mở vé điện tử thì chỉ in cửa sổ vé */
+  main:has(.tmodal) > :not(.modal-backdrop) { display: none !important; }
+  main:has(.tmodal) .modal-backdrop { position: static; background: none; backdrop-filter: none; padding: 0; }
+  .tmodal { box-shadow: none !important; border: 1px solid #cbd5e1; margin: 0 auto; }
+  .tmodal-x, .tmodal .sum-go, .appx-qr-scan { display: none !important; }
+}

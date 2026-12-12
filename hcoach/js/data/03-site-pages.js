@@ -27,7 +27,7 @@ const SITE_PAGES = {
 // Cột link ở footer (thứ tự hiển thị)
 const FOOTER_COLUMNS = [
   { title: 'Company', links: [['about', 'About us'], ['careers', 'Careers'], ['press', 'Press'], ['blog', 'Travel blog']] },
-  { title: 'Support', links: [['help#contact', '24/7 Hotline: 1900 6868'], ['help', 'Help center'], ['safety', 'Safety standards'], ['accessibility', 'Accessibility']] },
+  { title: 'Support', links: [['help#contact', 'Contact support'], ['help', 'Help center'], ['safety', 'Safety standards'], ['accessibility', 'Accessibility']] },
   { title: 'Legal',   links: [['privacy', 'Privacy policy'], ['terms', 'Terms of service'], ['refund', 'Refund policy']] }
 ];
 
@@ -35,13 +35,13 @@ const FOOTER_COLUMNS = [
 const ABOUT_CONTENT = {
   story: [
     'H Coach started with a simple frustration: booking a bus between two Vietnamese cities meant phone calls, cash at the counter and hoping a seat was still there when you arrived.',
-    'Today we bring coach and limousine operators from all 63 provinces into one place — with live seat maps, clear VND prices and instant QR e-tickets — so planning a trip home for Tết or a weekend in Đà Lạt takes about a minute.'
+    'Today we bring coach and limousine trips to all 34 provinces and cities of Vietnam into one place — with live seat maps, clear VND prices and instant QR e-tickets — so planning a trip home for Tết or a weekend in Đà Lạt takes about a minute.'
   ],
   stats: [
-    { val: '63', lbl: 'Provinces connected', icon: 'mapPin' },
-    { val: '15,000+', lbl: 'Daily trips', icon: 'bus' },
-    { val: '2M+', lbl: 'Happy riders', icon: 'users' },
-    { val: '4.8★', lbl: 'App rating', icon: 'checkCircle' }
+    { val: '34', lbl: 'Cities', icon: 'mapPin' },
+    { val: '144', lbl: 'Routes', icon: 'bus' },
+    { val: '10', lbl: 'Operators', icon: 'users' },
+    { val: '3', lbl: 'Coach types', icon: 'checkCircle' }
   ],
   values: [
     { icon: 'checkCircle', title: 'Honest pricing', desc: 'The price you see is the price you pay. No hidden fees at checkout.', c1: '#FFB347', c2: '#FF5E00' },
@@ -49,12 +49,7 @@ const ABOUT_CONTENT = {
     { icon: 'headphones', title: 'Real humans, 24/7', desc: 'A bilingual support team that picks up — day, night and holidays.', c1: '#4FA3F7', c2: '#123F9E' },
     { icon: 'globe', title: 'Proudly local', desc: 'Built in Vietnam, for travel across Vietnam and the people who love it.', c1: '#A78BFA', c2: '#5B4FE0' }
   ],
-  timeline: [
-    { year: '2021', title: 'The first route', desc: 'Launched with a handful of operators on the Ho Chi Minh City – Đà Lạt corridor.' },
-    { year: '2022', title: 'North meets South', desc: 'Added Hà Nội departures to Sa Pa, Hạ Long and Hải Phòng.' },
-    { year: '2024', title: 'Live seat maps', desc: 'Introduced interactive lower / upper deck seat selection and QR e-tickets.' },
-    { year: '2026', title: 'All 63 provinces', desc: 'Coach and limousine trips bookable nationwide, in one app.' }
-  ]
+  timeline: []
 };
 
 /* ---------- CAREERS ---------- */
@@ -79,7 +74,6 @@ const CAREER_JOBS = [
 /* ---------- PRESS ---------- */
 const PRESS_RELEASES = [
   { date: '18 Nov 2026', tag: 'Product', title: 'H Coach brings live seat maps to every sleeper route', desc: 'Riders can now pick lower or upper berths on all sleeper coaches before they pay.' },
-  { date: '02 Sep 2026', tag: 'Company', title: 'Coach booking now available in all 63 provinces', desc: 'With new partners in the Central Highlands and Mekong Delta, H Coach now covers the whole country.' },
   { date: '15 Jun 2026', tag: 'Partnerships', title: 'New limousine partners join for the summer season', desc: 'More VIP limousine departures on popular beach and highland routes.' },
   { date: '20 Jan 2026', tag: 'Holidays', title: 'Extra departures added for the Tết travel season', desc: 'Additional trips and early-booking reminders to help families get home.' }
 ];
@@ -98,7 +92,7 @@ const BLOG_POSTS = [
     id: 'dalat-weekend', art: 'dalat', cat: 'Route guides', read: '6 min', date: '28 Nov 2026',
     title: 'A cool-weather weekend in Đà Lạt by sleeper coach',
     excerpt: 'Leave Saigon after dinner, wake up to pine forests and misty lakes. Here is how to plan the perfect two days.',
-    route: ['Ho Chi Minh City', 'Lam Dong (Da Lat)'],
+    route: ['Ho Chi Minh City', 'Lam Dong'],
     body: [
       'The overnight sleeper from Ho Chi Minh City to Đà Lạt is one of the easiest weekend escapes in the south. You board after dinner, recline in your berth, and roll into the highlands around sunrise — just in time for a hot coffee by Xuân Hương Lake.',
       'Pick a lower-deck berth if you prefer less sway on the mountain passes, and bring a light jacket: mornings in Đà Lạt can drop well below what you are used to in the city.',
@@ -110,7 +104,7 @@ const BLOG_POSTS = [
     id: 'sapa-mountains', art: 'sapa', cat: 'Route guides', read: '7 min', date: '15 Nov 2026',
     title: 'Hà Nội to Sa Pa: rice terraces, clouds and mountain air',
     excerpt: 'The new expressway makes Sa Pa an easy trip from the capital. Here is what to know before you go.',
-    route: ['Hanoi', 'Lao Cai (Sa Pa)'],
+    route: ['Hanoi', 'Lao Cai'],
     body: [
       'Limousine and sleeper coaches now link Hà Nội and Sa Pa in about five and a half hours, most of it on a smooth expressway before the final climb into the mountains.',
       'The best months for green terraces are late summer, while autumn brings golden harvest colors. Winter can be foggy and cold, but the cloud-filled valleys are magical.',
@@ -122,7 +116,7 @@ const BLOG_POSTS = [
     id: 'nhatrang-beach', art: 'nhatrang', cat: 'Beach escapes', read: '5 min', date: '02 Nov 2026',
     title: 'Sun, sea and seafood: the Nha Trang coastal run',
     excerpt: 'Swap the airport queue for a comfortable coach along the coast and arrive right in the city center.',
-    route: ['Ho Chi Minh City', 'Khanh Hoa (Nha Trang)'],
+    route: ['Ho Chi Minh City', 'Khanh Hoa'],
     body: [
       'Nha Trang is a favorite for long weekends, and coaches drop you close to the beachfront — no airport transfers needed.',
       'Day departures follow the coastline for part of the way, so grab a window seat on the left side for sea views as you approach the city.',
@@ -134,7 +128,7 @@ const BLOG_POSTS = [
     id: 'hue-heritage', art: 'hue', cat: 'Culture', read: '6 min', date: '20 Oct 2026',
     title: 'Đà Nẵng to Huế: a short ride into imperial history',
     excerpt: 'Just over two hours from the beach to the citadel — perfect for a day trip or a slow overnight stay.',
-    route: ['Da Nang', 'Thua Thien Hue'],
+    route: ['Da Nang', 'Hue'],
     body: [
       'The Đà Nẵng – Huế route is one of the most scenic short trips in Vietnam, winding past lagoons and mountains before reaching the former imperial capital.',
       'In Huế, spend a morning inside the citadel, then take a slow boat on the Perfume River to visit royal tombs and pagodas.',

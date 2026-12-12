@@ -34,7 +34,8 @@ public final class AuthRequests {
     /** Fields left out (null) are not changed. */
     public record UpdateProfile(
             @Size(min = 1, max = 100) String fullName,
-            @Pattern(regexp = PHONE_REGEX, message = PHONE_MESSAGE) String phone
+            // an empty string removes the phone number
+            @Pattern(regexp = "^$|" + PHONE_REGEX, message = PHONE_MESSAGE) String phone
     ) {}
 
     public record ChangePassword(

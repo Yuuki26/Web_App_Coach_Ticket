@@ -146,11 +146,12 @@ class ManagementApiTests {
                 .andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("VALIDATION_FAILED"));
 
         call(HttpMethod.POST, "/api/v1/manage/routes", manager, """
-                {"origin":"TP. Hồ Chí Minh","destination":"Đà Lạt","originStation":"A","destinationStation":"B",
-                 "distanceKm":300,"durationMinutes":420,"fromPrice":280000}""")
+                {"origin":"TP. Hồ Chí Minh","destination":"Lâm Đồng","originStation":"Bến xe Miền Đông mới",
+                 "destinationStation":"Bến xe Liên tỉnh Đà Lạt","distanceKm":300,"durationMinutes":420,
+                 "fromPrice":280000}""")
                 .andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("DUPLICATE"));
 
-        // Route 1 (HCMC → Đà Lạt) has upcoming trips, so it can't be removed.
+        // Route 1 (HCMC → Lâm Đồng) has upcoming trips, so it can't be removed.
         call(HttpMethod.DELETE, "/api/v1/manage/routes/1", manager, null)
                 .andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("IN_USE"));
 

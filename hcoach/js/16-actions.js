@@ -7,10 +7,14 @@ function navigate(screen) {
   state.openDatePicker = null;
   state.mobileMenuOpen = false;
   if (screen === 'passenger') prefillPassenger();
+  if (screen === 'account') { clearPasswords(); state.account = newAccountForm(); }
+  if (screen === 'manage') state.manage = newManageState();
   window.scrollTo({ top: 0, behavior: 'smooth' });
   render();
   if (screen === 'passenger' || screen === 'payment') refreshQuote();
   if (screen === 'trips') loadMyTrips();
+  if (screen === 'account') loadAccount();
+  if (screen === 'manage') loadManage();
 }
 
 function prefillPassenger() {
@@ -74,7 +78,7 @@ function filterFaq(value) {
 function subscribeNewsletter(e) {
   e.preventDefault();
   const input = e.target.querySelector('input');
-  showToast('Thanks for subscribing! Watch your inbox for the next flash sale.', 'success');
+  showToast('Thanks for subscribing! Watch your inbox for travel news.', 'success');
   if (input) input.value = '';
 }
 
@@ -159,12 +163,10 @@ async function submitAuth(e) {
       state.authModalOpen = false;
       showToast('Welcome back!', 'success');
       if (state.screen === 'trips') loadMyTrips();
+      if (state.screen === 'account' || state.screen === 'manage') navigate(state.screen);
     }
   } catch (err) {
-    const field = { email: 'Email', password: 'Password', fullName: 'Full name', phone: 'Phone number' };
-    state.authError = err.errors.length
-      ? err.errors.map(x => `${field[x.field] || x.field}: ${x.message}`).join('. ')
-      : err.message;
+    state.authError = errorText(err);
     state.authNeedsVerify = err.code === 'EMAIL_NOT_VERIFIED';
   }
   state.authBusy = false;
@@ -203,6 +205,7 @@ async function logoutUser() {
   state.passenger = { name: '', email: '', phone: '+84 ', promo: '' };
   state.appliedPromo = null;
   showToast('Signed out successfully.', 'info');
+  if (state.screen === 'account' || state.screen === 'manage') state.screen = 'home';
   render();
   if (state.screen === 'trips') loadMyTrips();
   if (!s) return;

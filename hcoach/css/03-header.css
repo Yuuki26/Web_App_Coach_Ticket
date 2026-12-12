@@ -120,7 +120,8 @@
 
 .mobile-drawer-link:hover { background: var(--bg); }
 
-@media (min-width: 768px) {
+/* dưới 1024px header không đủ chỗ cho mọi nút: dùng menu thu gọn */
+@media (min-width: 1024px) {
   .nav-links, .nav-actions { display: flex; }
   .mobile-menu-btn, .mobile-drawer { display: none !important; }
 }
@@ -384,7 +385,7 @@
 .header-white .lang-btn { color: var(--navy); background: var(--navy-soft); border: 1px solid rgba(15, 76, 129, 0.18); }
 .header-white .lang-btn:hover { box-shadow: 0 6px 16px rgba(15, 76, 129, 0.15); }
 .lang-btn--mobile { margin-left: auto; margin-right: 6px; }
-@media (min-width: 768px) { .lang-btn--mobile { display: none; } }
+@media (min-width: 1024px) { .lang-btn--mobile { display: none; } }
 .drawer-lang { margin-left: auto; font-size: 0.78rem; font-weight: 800; color: var(--orange); }
 
 .footx-lang {

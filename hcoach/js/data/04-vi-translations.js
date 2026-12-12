@@ -25,7 +25,7 @@ const VI_CITIES = {
   // dạng rút gọn xuất hiện trên ô chọn nhanh, thẻ vé, bài blog…
   'Binh Thuan (Phan Thiet)': 'Bình Thuận (Phan Thiết)', 'An Giang (Chau Doc)': 'An Giang (Châu Đốc)', 'Kien Giang (Rach Gia)': 'Kiên Giang (Rạch Giá)',
   'Lao Cai': 'Lào Cai', 'Khanh Hoa': 'Khánh Hòa', 'HCMC': 'TP.HCM', 'Sa Pa': 'Sa Pa', 'Nha Trang': 'Nha Trang', 'Da Lat': 'Đà Lạt',
-  'Hue': 'Huế', 'Ha Long Bay': 'Vịnh Hạ Long', 'Saigon': 'Sài Gòn', 'Lam Dong': 'Lâm Đồng'
+  'Hue': 'Huế', 'Dak Lak': 'Đắk Lắk', 'Gia Lai': 'Gia Lai', 'Nghe An': 'Nghệ An', 'Quang Ninh': 'Quảng Ninh', 'Vung Tau': 'Vũng Tàu', 'Hoi An': 'Hội An', 'Phan Thiet': 'Phan Thiết', 'Ha Long Bay': 'Vịnh Hạ Long', 'Saigon': 'Sài Gòn', 'Lam Dong': 'Lâm Đồng'
 };
 
 // Tên bến xe có dấu (bến khác được dịch theo mẫu "Bến xe …")
@@ -42,6 +42,59 @@ const VI_STATIONS = {
 };
 
 const VI_DICT = {
+  // Header, tài khoản, quản lý
+  'Log out': 'Đăng xuất', 'My account': 'Tài khoản của tôi', 'Manage': 'Quản lý', 'Management': 'Quản lý',
+  'Profile': 'Hồ sơ', 'Full name': 'Họ và tên', 'Save changes': 'Lưu thay đổi', 'Change password': 'Đổi mật khẩu',
+  'Current password': 'Mật khẩu hiện tại', 'New password': 'Mật khẩu mới', 'Confirm new password': 'Nhập lại mật khẩu mới',
+  "Your email is how you log in, so it can't be changed.": 'Bạn đăng nhập bằng email này nên không thể đổi.',
+  'Changing your password logs you out on every device.': 'Đổi mật khẩu sẽ đăng xuất bạn khỏi mọi thiết bị.',
+  'Password changed. Please log in with your new password.': 'Đã đổi mật khẩu. Hãy đăng nhập bằng mật khẩu mới.',
+  'Profile saved.': 'Đã lưu hồ sơ.', 'Please enter your full name.': 'Vui lòng nhập họ và tên.', 'Please log in to continue.': 'Vui lòng đăng nhập để tiếp tục.',
+  "Your account doesn't have access to this page.": 'Tài khoản của bạn không có quyền xem trang này.',
+  'Customer': 'Khách hàng', 'Driver': 'Tài xế', 'Admin': 'Quản trị viên', 'Manager': 'Quản lý viên', 'Loading…': 'Đang tải…',
+  'Trips': 'Chuyến đi', 'Bookings': 'Vé đặt', 'Operators': 'Nhà xe', 'Coaches': 'Xe', 'Promo codes': 'Mã giảm giá', 'Users': 'Người dùng', 'Audit log': 'Nhật ký',
+  'New trip': 'Thêm chuyến', 'New operator': 'Thêm nhà xe', 'New coach': 'Thêm xe', 'New route': 'Thêm tuyến', 'New promo code': 'Thêm mã', 'New user': 'Thêm người dùng',
+  'Search': 'Tìm', 'From date': 'Từ ngày', 'To date': 'Đến ngày', 'Status': 'Trạng thái', 'Any status': 'Mọi trạng thái', 'All routes': 'Mọi tuyến',
+  'All operators': 'Mọi nhà xe', 'Any type': 'Mọi loại xe', 'Any role': 'Mọi vai trò', 'Any record': 'Mọi loại', 'Any action': 'Mọi thao tác',
+  'Scheduled': 'Đã lên lịch', 'Cancelled': 'Đã hủy', 'Completed': 'Đã đi', 'Upcoming': 'Sắp đi', 'Confirmed': 'Đã xác nhận', 'Active': 'Đang hoạt động', 'Removed': 'Đã xóa',
+  'Maintenance': 'Đang bảo dưỡng', 'Retired': 'Ngừng sử dụng', 'Unverified': 'Chưa xác minh', 'Deactivated': 'Đã khóa',
+  'Departure': 'Khởi hành', 'Arrival': 'Giờ đến', 'Route': 'Tuyến', 'Coach': 'Xe', 'Price': 'Giá', 'Seats sold': 'Ghế đã bán', 'Code': 'Mã',
+  'Passenger': 'Hành khách', 'Trip': 'Chuyến', 'Seats': 'Ghế', 'Total': 'Tổng', 'Operator': 'Nhà xe', 'Rating': 'Đánh giá', 'Contact': 'Liên hệ',
+  'Coaches in service': 'Xe đang chạy', 'Plate': 'Biển số', 'Type': 'Loại xe', 'Year': 'Năm', 'Upcoming trips': 'Chuyến sắp chạy',
+  'Distance': 'Quãng đường', 'Duration': 'Thời gian', 'From price': 'Giá từ', 'Popular': 'Phổ biến', 'Discount': 'Giảm', 'Valid': 'Hiệu lực',
+  'Always': 'Luôn luôn', 'Used': 'Đã dùng', 'Minimum fare': 'Giá tối thiểu', 'User': 'Người dùng', 'Phone': 'Điện thoại', 'Role': 'Vai trò',
+  'Last login': 'Đăng nhập gần nhất', 'When': 'Thời gian', 'Who': 'Ai', 'Action': 'Thao tác', 'Record': 'Đối tượng', 'Details': 'Chi tiết',
+  'Edit': 'Sửa', 'Remove': 'Xóa', 'Restore': 'Khôi phục', 'Retire': 'Ngừng dùng', 'Cancel trip': 'Hủy chuyến', 'Change role': 'Đổi vai trò',
+  'Reactivate': 'Mở khóa', 'Deactivate': 'Khóa', 'Previous': 'Trước', 'Next': 'Sau', 'Save': 'Lưu', 'Close': 'Đóng', 'Choose…': 'Chọn…',
+  'Saved.': 'Đã lưu.', 'Removed.': 'Đã xóa.', 'Restored.': 'Đã khôi phục.', 'Nothing found.': 'Không tìm thấy gì.',
+  'Account reactivated.': 'Đã mở khóa tài khoản.', 'Account deactivated.': 'Đã khóa tài khoản.',
+  'Yes, cancel trip': 'Đồng ý hủy', 'Keep trip': 'Giữ chuyến', 'Keep it': 'Giữ lại', 'Yes, remove': 'Đồng ý xóa', 'Yes, retire': 'Đồng ý ngừng', 'Yes, deactivate': 'Đồng ý khóa',
+  'Remove this operator?': 'Xóa nhà xe này?', 'Retire this coach?': 'Ngừng dùng xe này?', 'Remove this route?': 'Xóa tuyến này?',
+  'Remove this promo code?': 'Xóa mã này?', 'Deactivate this account?': 'Khóa tài khoản này?', 'Reason (optional)': 'Lý do (không bắt buộc)',
+  'Name': 'Tên', 'Colour': 'Màu', 'Rating (1–5)': 'Đánh giá (1–5)', 'Hotline': 'Tổng đài', 'Plate number': 'Biển số', 'Like 51B-123.45': 'Ví dụ 51B-123.45',
+  'Seat rows (4 seats each)': 'Số hàng ghế (mỗi hàng 4 ghế)', 'Year built': 'Năm sản xuất', 'From city': 'Điểm đi', 'To city': 'Điểm đến',
+  'Departure station': 'Bến đi', 'Arrival station': 'Bến đến', 'Distance (km)': 'Quãng đường (km)', 'Duration (minutes)': 'Thời gian (phút)',
+  'From price (₫)': 'Giá từ (₫)', 'Price (₫)': 'Giá (₫)', 'Show as a popular route': 'Hiện ở tuyến phổ biến',
+  'Departure latitude (optional)': 'Vĩ độ bến đi (không bắt buộc)', 'Departure longitude (optional)': 'Kinh độ bến đi (không bắt buộc)',
+  'Arrival latitude (optional)': 'Vĩ độ bến đến (không bắt buộc)', 'Arrival longitude (optional)': 'Kinh độ bến đến (không bắt buộc)',
+  'Description': 'Mô tả', '3–30 letters or digits': '3–30 chữ hoặc số', 'Discount (%)': 'Mức giảm (%)', 'Valid from (optional)': 'Hiệu lực từ (không bắt buộc)',
+  'Valid until (optional)': 'Hiệu lực đến (không bắt buộc)', 'Usage limit (optional)': 'Giới hạn lượt dùng (không bắt buộc)', 'Minimum fare (optional)': 'Giá tối thiểu (không bắt buộc)',
+  'Code, name, email or phone': 'Mã, tên, email hoặc số điện thoại', 'Name, phone or email': 'Tên, điện thoại hoặc email', 'City or station': 'Thành phố hoặc bến',
+  'Code or description': 'Mã hoặc mô tả', 'Name, email or phone': 'Tên, email hoặc điện thoại',
+
+  // Trang chủ
+  'Fast, affordable intercity travel from Sa Pa to Ca Mau on coach, limousine and sleeper buses. Instant QR e-tickets and online cancellation before departure.': 'Đi lại liên tỉnh nhanh chóng, tiết kiệm từ Sa Pa đến Cà Mau với xe khách, limousine và giường nằm. Vé QR tức thì, hủy vé trực tuyến trước giờ khởi hành.',
+  'Cities': 'Thành phố', 'Across Vietnam': 'Khắp Việt Nam', 'Daily departures in the north, centre and south': 'Chạy hằng ngày ở miền Bắc, miền Trung và miền Nam',
+  'Pick your route, departure date, and passenger count.': 'Chọn tuyến, ngày đi và số hành khách.',
+  'Compare operators': 'So sánh nhà xe', 'See each operator, coach type, rating and price side by side before you choose.': 'Xem nhà xe, loại xe, đánh giá và giá cạnh nhau trước khi chọn.', 'Side by side': 'So sánh trực quan',
+  'Live seat map': 'Sơ đồ ghế trực tiếp', 'See which seats are still free and pick the ones you want.': 'Xem ghế nào còn trống và chọn ghế bạn muốn.', 'Up to 6 seats': 'Tối đa 6 ghế',
+  'Pick your seats on the live seat map. Front rows have extra legroom.': 'Chọn ghế trên sơ đồ trực tiếp. Các hàng đầu rộng chân hơn.',
+  'departures a day on every route': 'chuyến mỗi ngày trên mỗi tuyến', 'Destinations': 'Điểm đến', 'Daily departures': 'Chuyến mỗi ngày', 'Coach types': 'Loại xe',
+  'Seat 1C · QR code': 'Ghế 1C · Mã QR', 'Choose your seat': 'Chọn ghế của bạn', 'From Ho Chi Minh City': 'Đi từ TP.HCM', 'Six departures a day, every day': 'Sáu chuyến mỗi ngày',
+  'Promo codes': 'Mã giảm giá', '10% off your trip': 'Giảm 10% chuyến đi', 'Works on any route, with no minimum fare.': 'Áp dụng mọi tuyến, không yêu cầu giá tối thiểu.',
+  'No minimum': 'Không tối thiểu',
+  'Need to change plans? Cancel from My Trips any time before departure.': 'Cần đổi kế hoạch? Hủy vé ở Chuyến đi của tôi bất cứ lúc nào trước giờ khởi hành.',
+  'Choose “Save as PDF” in the print window': 'Chọn “Lưu dưới dạng PDF” trong cửa sổ in', 'Contact support': 'Liên hệ hỗ trợ',
   /* ----- Header, menu, nút chung ----- */
   'Book Tickets': 'Đặt vé', 'Routes': 'Tuyến đường', 'Deals': 'Ưu đãi', 'Help': 'Trợ giúp', 'My Trips': 'Chuyến của tôi',
   'Log in / Sign up': 'Đăng nhập / Đăng ký', 'Menu': 'Menu', 'Home': 'Trang chủ', 'Back': 'Quay lại',
@@ -52,8 +105,8 @@ const VI_DICT = {
   /* ----- Banner trang chủ ----- */
   'daily trips across Vietnam': 'chuyến mỗi ngày khắp Việt Nam', 'Book your Vietnam coach': 'Đặt vé xe khách Việt Nam',
   'ticket in': 'chỉ trong', '60 seconds': '60 giây',
-  'Fast, affordable intercity travel across all 63 provinces on verified, premium Vietnamese coach & limousine operators. Instant QR e-tickets, flexible cancellation.':
-    'Đi lại liên tỉnh nhanh chóng, giá hợp lý khắp 63 tỉnh thành cùng các nhà xe khách và limousine uy tín đã được xác minh. Vé điện tử QR tức thì, hủy vé linh hoạt.',
+  'Fast, affordable intercity travel across all 34 provinces on verified, premium Vietnamese coach & limousine operators. Instant QR e-tickets, flexible cancellation.':
+    'Đi lại liên tỉnh nhanh chóng, giá hợp lý khắp 34 tỉnh thành cùng các nhà xe khách và limousine uy tín đã được xác minh. Vé điện tử QR tức thì, hủy vé linh hoạt.',
   'Provinces': 'Tỉnh thành', 'App rating': 'Điểm ứng dụng', 'Happy riders': 'Khách hài lòng',
   'E-ticket ready': 'Vé điện tử đã sẵn sàng', 'Seat 1C · QR sent': 'Ghế 1C · Đã gửi mã QR', 'Free Wi-Fi onboard': 'Wi-Fi miễn phí trên xe',
   'Limousine & sleeper': 'Limousine & giường nằm', 'H Coach Vietnam luxury intercity bus illustration': 'Minh họa xe khách liên tỉnh H Coach',
@@ -61,9 +114,9 @@ const VI_DICT = {
   /* ----- Ô tìm kiếm ----- */
   'From': 'Điểm đi', 'To': 'Điểm đến', 'Departure': 'Ngày đi', 'Return (optional)': 'Ngày về (không bắt buộc)', 'Passengers': 'Hành khách',
   'Search Trips': 'Tìm chuyến', 'Swap cities': 'Đổi chiều', 'Select city': 'Chọn thành phố',
-  'Where from?': 'Bạn đi từ đâu?', 'Where to?': 'Bạn muốn đến đâu?', 'Choose from 63 provinces & cities': 'Chọn trong 63 tỉnh thành',
+  'Where from?': 'Bạn đi từ đâu?', 'Where to?': 'Bạn muốn đến đâu?', 'Choose from 34 provinces & cities': 'Chọn trong 34 tỉnh thành',
   'Search city, province or “Sai Gon”…': 'Tìm thành phố, tỉnh hoặc “Sài Gòn”…', 'Popular destinations': 'Điểm đến phổ biến',
-  'All 63 provinces & cities': 'Tất cả 63 tỉnh thành', 'No matching province': 'Không tìm thấy tỉnh thành',
+  'All 34 provinces & cities': 'Tất cả 34 tỉnh thành', 'No matching province': 'Không tìm thấy tỉnh thành',
   'Try “Sai Gon”, “Da Lat” or “Ha Noi”': 'Thử gõ “Sài Gòn”, “Đà Lạt” hoặc “Hà Nội”',
   'Add date': 'Chọn ngày', 'One way': 'Một chiều', 'Today': 'Hôm nay', 'Tomorrow': 'Ngày mai', '+2 days': '+2 ngày',
   'Pick your travel day': 'Chọn ngày khởi hành', 'Optional': 'Không bắt buộc', 'Previous month': 'Tháng trước', 'Next month': 'Tháng sau',
@@ -97,7 +150,7 @@ const VI_DICT = {
   /* ----- Cách đặt vé ----- */
   'Easy as 1-2-3': 'Dễ như 1-2-3', 'How it': 'Đặt vé', 'works': 'thật dễ', 'Three simple steps from search to boarding': 'Ba bước đơn giản từ tìm chuyến đến lên xe',
   'Step 01': 'Bước 01', 'Step 02': 'Bước 02', 'Step 03': 'Bước 03',
-  'Search your trip': 'Tìm chuyến xe', 'Enter your Vietnam route across 63 provinces, departure date, and passenger count.': 'Nhập tuyến đường trong 63 tỉnh thành, ngày đi và số hành khách.',
+  'Search your trip': 'Tìm chuyến xe', 'Enter your Vietnam route across 34 provinces, departure date, and passenger count.': 'Nhập tuyến đường trong 34 tỉnh thành, ngày đi và số hành khách.',
   'Choose your seat': 'Chọn ghế', 'Pick your preferred berth or recliner on the interactive lower or upper deck seat map.': 'Chọn giường hoặc ghế ngả yêu thích trên sơ đồ tầng dưới hoặc tầng trên.',
   'Pay and go': 'Thanh toán và lên đường', 'Pay securely via Card, MoMo, ZaloPay, VietQR, or Apple/Google Pay for an instant QR ticket.': 'Thanh toán an toàn bằng thẻ, MoMo, ZaloPay, VietQR hoặc Apple/Google Pay để nhận vé QR ngay.',
   'Card': 'Thẻ',
@@ -128,7 +181,7 @@ const VI_DICT = {
   'Download on the': 'Tải về trên', 'Get it on': 'Tải trên', 'My trip': 'Chuyến của tôi', 'Live': 'Trực tiếp', 'Departs': 'Khởi hành',
   'Seat': 'Ghế', 'Deck': 'Tầng', 'Lower': 'Dưới', 'Coach arrives in': 'Xe đến sau', 'Ticket confirmed': 'Đã xác nhận vé',
   'Departure reminder set': 'Đã đặt nhắc giờ khởi hành', 'Scan to download': 'Quét để tải app',
-  'Get travel deals in your inbox': 'Nhận ưu đãi du lịch qua email', 'Flash sales, new routes and holiday travel tips — once or twice a month.': 'Giảm giá chớp nhoáng, tuyến mới và mẹo đi lại dịp lễ — một hai lần mỗi tháng.',
+  'Get travel deals in your inbox': 'Nhận ưu đãi du lịch qua email', 'New routes and holiday travel tips — once or twice a month.': 'Tuyến mới và mẹo đi lại dịp lễ — một đến hai lần mỗi tháng.',
   'Your email address': 'Địa chỉ email của bạn', 'Email address placeholder': 'Địa chỉ email', 'Subscribe': 'Đăng ký',
   "Vietnam's friendliest intercity coach booking platform.": 'Nền tảng đặt vé xe khách liên tỉnh thân thiện nhất Việt Nam.',
   'Secure payments': 'Thanh toán an toàn', 'Company': 'Công ty', 'Support': 'Hỗ trợ', 'Legal': 'Pháp lý',
@@ -194,7 +247,7 @@ const VI_DICT = {
   'Ready to explore Vietnam on your next intercity journey?': 'Sẵn sàng khám phá Việt Nam trong chuyến đi tiếp theo?', 'Browse routes': 'Xem các tuyến',
 
   /* ----- Khung trang thông tin ----- */
-  'Ready for your next trip?': 'Sẵn sàng cho chuyến đi tiếp theo?', 'Compare coaches across 63 provinces and book your seat in about a minute.': 'So sánh nhà xe khắp 63 tỉnh thành và đặt ghế chỉ trong khoảng một phút.',
+  'Ready for your next trip?': 'Sẵn sàng cho chuyến đi tiếp theo?', 'Compare coaches across 34 provinces and book your seat in about a minute.': 'So sánh nhà xe khắp 34 tỉnh thành và đặt ghế chỉ trong khoảng một phút.',
   'Find a coach': 'Tìm chuyến xe', 'Get help': 'Nhận trợ giúp', 'Read story': 'Đọc bài', 'Read release': 'Đọc thông cáo',
 
   /* About */
@@ -203,8 +256,8 @@ const VI_DICT = {
   'Who we are': 'Chúng tôi là ai', 'From counter queues to one-minute bookings': 'Từ xếp hàng ở quầy đến đặt vé trong một phút',
   'H Coach started with a simple frustration: booking a bus between two Vietnamese cities meant phone calls, cash at the counter and hoping a seat was still there when you arrived.':
     'H Coach bắt đầu từ một nỗi bực mình rất đơn giản: muốn đặt xe giữa hai thành phố là phải gọi điện, trả tiền mặt ở quầy và cầu mong khi đến nơi vẫn còn ghế.',
-  'Today we bring coach and limousine operators from all 63 provinces into one place — with live seat maps, clear VND prices and instant QR e-tickets — so planning a trip home for Tết or a weekend in Đà Lạt takes about a minute.':
-    'Ngày nay chúng tôi đưa các nhà xe khách và limousine của cả 63 tỉnh thành về một nơi — với sơ đồ ghế trực tiếp, giá VND rõ ràng và vé QR tức thì — để việc lên kế hoạch về quê ăn Tết hay đi Đà Lạt cuối tuần chỉ mất khoảng một phút.',
+  'Today we bring coach and limousine operators from all 34 provinces into one place — with live seat maps, clear VND prices and instant QR e-tickets — so planning a trip home for Tết or a weekend in Đà Lạt takes about a minute.':
+    'Ngày nay chúng tôi đưa các nhà xe khách và limousine của cả 34 tỉnh thành về một nơi — với sơ đồ ghế trực tiếp, giá VND rõ ràng và vé QR tức thì — để việc lên kế hoạch về quê ăn Tết hay đi Đà Lạt cuối tuần chỉ mất khoảng một phút.',
   'Provinces connected': 'Tỉnh thành kết nối', 'Daily trips': 'Chuyến mỗi ngày',
   'What we believe': 'Điều chúng tôi tin', 'The values behind every booking': 'Giá trị đằng sau mỗi lần đặt vé',
   'Honest pricing': 'Giá trung thực', 'The price you see is the price you pay. No hidden fees at checkout.': 'Giá bạn thấy là giá bạn trả. Không phí ẩn khi thanh toán.',
@@ -215,7 +268,7 @@ const VI_DICT = {
   'The first route': 'Tuyến đầu tiên', 'Launched with a handful of operators on the Ho Chi Minh City – Đà Lạt corridor.': 'Ra mắt với vài nhà xe trên tuyến TP.HCM – Đà Lạt.',
   'North meets South': 'Nối liền Bắc Nam', 'Added Hà Nội departures to Sa Pa, Hạ Long and Hải Phòng.': 'Bổ sung chuyến từ Hà Nội đi Sa Pa, Hạ Long và Hải Phòng.',
   'Live seat maps': 'Sơ đồ ghế trực tiếp', 'Introduced interactive lower / upper deck seat selection and QR e-tickets.': 'Ra mắt chọn ghế tầng dưới / tầng trên và vé điện tử QR.',
-  'All 63 provinces': 'Đủ 63 tỉnh thành', 'Coach and limousine trips bookable nationwide, in one app.': 'Đặt xe khách và limousine trên toàn quốc, chỉ trong một ứng dụng.',
+  'All 34 provinces': 'Đủ 34 tỉnh thành', 'Coach and limousine trips bookable nationwide, in one app.': 'Đặt xe khách và limousine trên toàn quốc, chỉ trong một ứng dụng.',
 
   /* Careers */
   'Join the team': 'Gia nhập đội ngũ', 'Help millions of travelers get home, get away and get going — one smooth booking at a time.': 'Giúp hàng triệu hành khách về nhà, đi chơi và lên đường — bằng từng lần đặt vé suôn sẻ.',
@@ -236,7 +289,7 @@ const VI_DICT = {
   'Press & media': 'Báo chí & truyền thông', 'Newsroom': 'Tin tức', 'Company announcements, brand assets and how to reach our communications team.': 'Thông báo của công ty, tài nguyên thương hiệu và cách liên hệ bộ phận truyền thông.',
   'Latest news': 'Tin mới nhất', 'Company announcements': 'Thông báo của công ty', 'Product': 'Sản phẩm', 'Holidays': 'Mùa lễ',
   'H Coach brings live seat maps to every sleeper route': 'H Coach đưa sơ đồ ghế trực tiếp lên mọi tuyến giường nằm', 'Riders can now pick lower or upper berths on all sleeper coaches before they pay.': 'Hành khách giờ có thể chọn giường tầng dưới hoặc tầng trên trên mọi xe giường nằm trước khi thanh toán.',
-  'Coach booking now available in all 63 provinces': 'Đặt vé xe khách đã có mặt tại 63 tỉnh thành', 'With new partners in the Central Highlands and Mekong Delta, H Coach now covers the whole country.': 'Với các đối tác mới ở Tây Nguyên và miền Tây, H Coach nay đã phủ khắp cả nước.',
+  'Coach booking now available in all 34 provinces': 'Đặt vé xe khách đã có mặt tại 34 tỉnh thành', 'With new partners in the Central Highlands and Mekong Delta, H Coach now covers the whole country.': 'Với các đối tác mới ở Tây Nguyên và miền Tây, H Coach nay đã phủ khắp cả nước.',
   'New limousine partners join for the summer season': 'Thêm nhà xe limousine mới cho mùa hè', 'More VIP limousine departures on popular beach and highland routes.': 'Thêm nhiều chuyến limousine VIP trên các tuyến biển và cao nguyên được yêu thích.',
   'Extra departures added for the Tết travel season': 'Tăng chuyến phục vụ mùa Tết', 'Additional trips and early-booking reminders to help families get home.': 'Thêm chuyến và nhắc đặt vé sớm để các gia đình kịp về quê.',
   'Brand assets': 'Tài nguyên thương hiệu', 'Colors that move': 'Những sắc màu chuyển động', 'Click a swatch to copy its color code.': 'Bấm vào ô màu để sao chép mã màu.',
@@ -379,7 +432,7 @@ const VI_DICT = {
   'Return date cleared — it was before your new departure date.': 'Đã xóa ngày về vì trước ngày đi mới.',
   'Signed out successfully.': 'Đã đăng xuất.',
   'Support form coming soon — please use the hotline or live chat for now.': 'Biểu mẫu hỗ trợ sắp ra mắt — vui lòng dùng tổng đài hoặc chat trực tuyến.',
-  'Thanks for subscribing! Watch your inbox for the next flash sale.': 'Cảm ơn bạn đã đăng ký! Hãy chờ email cho đợt giảm giá tiếp theo.',
+  'Thanks for subscribing! Watch your inbox for travel news.': 'Cảm ơn bạn đã đăng ký! Hãy chờ tin mới qua email.',
   'Thanks! Our press team will get back to you shortly.': 'Cảm ơn! Bộ phận báo chí sẽ sớm phản hồi bạn.',
   'Ticket details copied to clipboard!': 'Đã sao chép thông tin vé!',
   'Switched to English.': 'Đã chuyển sang tiếng Anh.',

@@ -4,23 +4,28 @@
  * Giao diện dùng tên tỉnh bằng tiếng Anh; backend dùng tên tiếng Việt.
  * Việc đổi tên chỉ diễn ra ở đây.
  * ========================================================================= */
+// 34 tỉnh, thành phố sau khi sáp nhập (từ 01/07/2025)
 const CITY_NAMES = {
-  'TP. Hồ Chí Minh': 'Ho Chi Minh City',
-  'Đà Lạt': 'Lam Dong (Da Lat)',
-  'Vũng Tàu': 'Ba Ria - Vung Tau',
-  'Cần Thơ': 'Can Tho',
-  'Nha Trang': 'Khanh Hoa (Nha Trang)',
-  'Phan Thiết': 'Binh Thuan (Phan Thiet)',
-  'Châu Đốc': 'An Giang (Chau Doc)',
-  'Rạch Giá': 'Kien Giang (Rach Gia)',
-  'Buôn Ma Thuột': 'Dak Lak (Buon Ma Thuot)',
-  'Tây Ninh': 'Tay Ninh',
-  'Bến Tre': 'Ben Tre',
-  'Cà Mau': 'Ca Mau',
-  'Quy Nhơn': 'Binh Dinh (Quy Nhon)'
+  'TP. Hồ Chí Minh': 'Ho Chi Minh City', 'Hà Nội': 'Hanoi', 'Đà Nẵng': 'Da Nang',
+  'Hải Phòng': 'Hai Phong', 'Cần Thơ': 'Can Tho', 'Huế': 'Hue',
+  'An Giang': 'An Giang', 'Bắc Ninh': 'Bac Ninh', 'Cà Mau': 'Ca Mau',
+  'Cao Bằng': 'Cao Bang', 'Đắk Lắk': 'Dak Lak', 'Điện Biên': 'Dien Bien',
+  'Đồng Nai': 'Dong Nai', 'Đồng Tháp': 'Dong Thap', 'Gia Lai': 'Gia Lai',
+  'Hà Tĩnh': 'Ha Tinh', 'Hưng Yên': 'Hung Yen', 'Khánh Hòa': 'Khanh Hoa',
+  'Lai Châu': 'Lai Chau', 'Lâm Đồng': 'Lam Dong', 'Lạng Sơn': 'Lang Son',
+  'Lào Cai': 'Lao Cai', 'Nghệ An': 'Nghe An', 'Ninh Bình': 'Ninh Binh',
+  'Phú Thọ': 'Phu Tho', 'Quảng Ngãi': 'Quang Ngai', 'Quảng Ninh': 'Quang Ninh',
+  'Quảng Trị': 'Quang Tri', 'Sơn La': 'Son La', 'Tây Ninh': 'Tay Ninh',
+  'Thái Nguyên': 'Thai Nguyen', 'Thanh Hóa': 'Thanh Hoa', 'Tuyên Quang': 'Tuyen Quang',
+  'Vĩnh Long': 'Vinh Long'
+};
+// Tên cũ, chỉ còn trên vé của những tuyến đã ngừng
+const OLD_CITY_NAMES = {
+  'Vũng Tàu': 'Vung Tau', 'Bình Dương': 'Binh Duong', 'Hội An': 'Hoi An',
+  'Đà Lạt': 'Da Lat', 'Phan Thiết': 'Phan Thiet'
 };
 const HOME_CITY = 'Ho Chi Minh City';
-const cityFromApi = (name) => CITY_NAMES[name] || name; // tỉnh mới do quản lý thêm: giữ nguyên tên
+const cityFromApi = (name) => CITY_NAMES[name] || OLD_CITY_NAMES[name] || name; // tỉnh mới do quản lý thêm: giữ nguyên tên
 const cityToApi = (city) => Object.keys(CITY_NAMES).find(k => CITY_NAMES[k] === city) || city;
 
 const COACH_TYPES = { STANDARD: 'Seater', PREMIUM: 'VIP Limousine', SLEEPER: 'Sleeper' };
@@ -28,7 +33,7 @@ const PAYMENT_METHODS = { card: 'CARD', ewallet: 'EWALLET', vietqr: 'VIETQR', di
 const LOCAL_BOOKINGS_KEY = 'hcoach-bookings'; // vé khách chưa đăng nhập: chỉ lưu mã + email
 
 /* ---------- Tuyến đường ---------- */
-// Trước khi tải xong (hoặc khi server tắt): mọi tỉnh đều nối với TP.HCM.
+// Trước khi tải xong (hoặc khi server tắt): tạm coi mọi tỉnh đều nối với nhau.
 function originCities() {
   const list = state.routes.length ? state.routes.map(r => r.from) : Object.values(CITY_NAMES);
   return [...new Set(list)].sort((a, b) => (a === HOME_CITY ? -1 : b === HOME_CITY ? 1 : a.localeCompare(b)));
@@ -36,8 +41,8 @@ function originCities() {
 
 function destinationsFrom(from) {
   if (state.routes.length) return [...new Set(state.routes.filter(r => r.from === from).map(r => r.to))].sort();
-  if (from === HOME_CITY) return Object.values(CITY_NAMES).filter(c => c !== HOME_CITY).sort();
-  return Object.values(CITY_NAMES).includes(from) ? [HOME_CITY] : [];
+  const known = Object.values(CITY_NAMES);
+  return known.includes(from) ? known.filter(c => c !== from).sort() : [];
 }
 
 function getStationName(city) {

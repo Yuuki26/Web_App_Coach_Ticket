@@ -1,38 +1,61 @@
-# H Coach Vietnam
+# H Coach – frontend
 
-Website đặt vé xe khách liên tỉnh và xe limousine giữa TP. Hồ Chí Minh và 12 điểm đến.
+The website for booking intercity coach and limousine tickets to all 34 provinces and cities of Vietnam.
+Plain HTML, CSS and JavaScript: no build step.
 
-## Tính năng
+## Run
 
-- Tìm chuyến theo điểm đi, điểm đến và ngày đi
-- Sơ đồ ghế theo thời gian thực
-- Nhập thông tin hành khách và thanh toán (mô phỏng, không trừ tiền)
-- Vé điện tử có mã QR
-- Quản lý chuyến đi của tôi
-- Hỗ trợ tiếng Việt và tiếng Anh
+Search, login and booking need the backend, so start [`bus-ticket-booking`](../bus-ticket-booking/README.md)
+first (port 8081). Then, in this folder:
 
-## Cấu trúc thư mục
-
-```
-index.html        Trang chính, nạp toàn bộ CSS và JS
-css/              Giao diện, chia theo từng phần (base, header, seat map...)
-js/data/          Dữ liệu tỉnh thành, bến xe, tuyến đường, bản dịch
-js/core/          Trạng thái, icon, i18n, gọi API backend (đăng nhập, tìm chuyến, đặt vé)
-js/components/    Header, chọn thành phố, chọn ngày
-js/screens/       Các màn hình: trang chủ, kết quả, chọn ghế, thanh toán...
-js/16-actions.js  Xử lý sự kiện
-js/17-main.js     Render và khởi chạy ứng dụng
+```powershell
+npx.cmd serve . -l 3000
 ```
 
-## Chạy dự án
+Open http://localhost:3000. Node.js is required (use `npx` on macOS or Linux).
 
-Đăng nhập và đăng ký cần backend: chạy `bus-ticket-booking` (cổng 8081), rồi chạy một server tĩnh
-cho thư mục này (mở thẳng `index.html` thì không gọi được API):
+- Do not open `index.html` as a file; the browser would block the calls to the backend.
+- VS Code Live Server (port 5500) also works for browsing and booking. For email verification links
+  use port 3000 and set `APP_PUBLIC_URL=http://localhost:3000` in the backend's `.env`.
+- The page calls `http://<same host>:8081/api/v1`. To use another address, set `window.HCOACH_API_BASE`
+  before `js/core/03b-api.js` loads, and add this site's address to the backend's `CORS_ORIGINS`.
 
-```bash
-npx serve . -l 3000
+## Sample accounts
+
+| Role | Email | Password | Extra menu |
+|---|---|---|---|
+| Admin | `admin@test.com` | `Admin123!` | **Manage**, including users and the audit log |
+| Manager | `manager@test.com` | `Manager123!` | **Manage** |
+| Customer | `customer@test.com` | `Customer123!` | My Trips and My account |
+| Driver | `driver@test.com` | `Driver123!` | Same as a customer |
+
+Find a sample booking with code `HC-48213` and email `sam@example.com`.
+
+## Features
+
+- Search by departure, destination and date
+- Seat map with booked seats
+- Passenger details and simulated payment (no money is taken)
+- E-ticket with a scannable QR code; **Download** opens the print window, where you can save a PDF
+- My Trips: view and cancel bookings
+- My account: change name, phone and password
+- Manage (manager and admin): trips, bookings, operators, coaches, routes, promo codes
+- Admin only: users and audit log
+- English and Vietnamese
+
+## Folders
+
+```
+index.html        The page; loads all CSS and JavaScript
+verify-email/     Target of the link in the verification email
+css/              Styles, one file per part of the site
+js/data/          Provinces, stations, sample content, Vietnamese translations
+js/core/          State, icons, language switching, backend calls
+js/components/    Header, city picker, date picker
+js/screens/       One file per screen (home, results, seats, payment, account, manage...)
+js/16-actions.js  Event handling
+js/17-main.js     Rendering and start-up
+js/vendor/        qrcode-generator 2.0.4 (MIT, Kazuhiko Arase)
 ```
 
-Mở http://localhost:3000. Để link xác minh email trỏ về đây, đặt
-`APP_PUBLIC_URL=http://localhost:3000` trong `bus-ticket-booking/.env`. Khi chưa có email thật,
-link xuất hiện trong log backend ở dòng `[dev mail]`.
+Scripts are plain files, not modules, so the order of the `<script>` tags in `index.html` matters.

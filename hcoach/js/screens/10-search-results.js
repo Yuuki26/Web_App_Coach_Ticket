@@ -16,7 +16,7 @@ function getFilteredTrips() {
 }
 
 function getPricePercent(val) {
-  return Math.max(0, Math.min(100, ((val - 100000) / (800000 - 100000)) * 100));
+  return Math.max(0, Math.min(100, ((val - 50000) / (800000 - 50000)) * 100));
 }
 
 function renderFiltersHtml() {
@@ -50,7 +50,7 @@ function renderFiltersHtml() {
         <input
           type="range"
           class="price-slider flt-slider"
-          min="100000"
+          min="50000"
           max="800000"
           step="5000"
           value="${state.filterMaxPrice}"
@@ -59,7 +59,7 @@ function renderFiltersHtml() {
           oninput="onPriceSliderInput(this)"
         />
         <div class="flex justify-between text-xs text-muted mt-2">
-          <span>100,000₫</span><span>800,000₫</span>
+          <span>50,000₫</span><span>800,000₫</span>
         </div>
       </div>
 

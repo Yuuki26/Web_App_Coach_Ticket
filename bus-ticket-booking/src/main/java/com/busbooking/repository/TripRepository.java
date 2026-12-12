@@ -35,6 +35,8 @@ public interface TripRepository extends JpaRepository<Trip, Long>, JpaSpecificat
     /** True when at least one trip departs in the given time window. */
     boolean existsByDepartureTimeBetween(LocalDateTime from, LocalDateTime to);
 
+    List<Trip> findByStatusAndDepartureTimeBetween(TripStatus status, LocalDateTime from, LocalDateTime to);
+
     /** Upcoming trips still running on a route or coach: these block removing it. */
     long countByRouteAndStatusAndDepartureTimeAfter(Route route, TripStatus status, LocalDateTime after);
 

@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>H Coach Vietnam — Intercity Bus & Limousine Ticket Booking</title>
-  <meta name="description" content="Book intercity bus and VIP limousine tickets across all 63 provinces of Vietnam with H Coach. Real-time seat maps, secure payments, and instant QR e-tickets." />
+  <meta name="description" content="Book bus and limousine tickets across all 34 provinces and cities of Vietnam with H Coach. Real-time seat maps, secure payments, and instant QR e-tickets." />
 
   <!-- Optional Google Font (gracefully falls back to system fonts offline) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -21,12 +21,15 @@
   <link rel="stylesheet" href="css/07-seat-map.css" />
   <link rel="stylesheet" href="css/08-payment-modals.css" />
   <link rel="stylesheet" href="css/09-pages.css" />
+  <link rel="stylesheet" href="css/10-account-manage.css" />
+  <link rel="stylesheet" href="css/11-print.css" />
 </head>
 <body>
   <div id="app"></div>
   <div id="toast-container" aria-live="polite"></div>
 
   <!-- JS: script thường (không phải module), PHẢI giữ đúng thứ tự này -->
+  <script src="js/vendor/qrcode.js"></script>
   <script src="js/data/01-provinces-stations.js"></script>
   <script src="js/data/02-routes-promos-reviews.js"></script>
   <script src="js/data/03-site-pages.js"></script>
@@ -48,6 +51,8 @@
   <script src="js/screens/14-confirmation.js"></script>
   <script src="js/screens/15-my-trips.js"></script>
   <script src="js/screens/16-info-pages.js"></script>
+  <script src="js/screens/17-account.js"></script>
+  <script src="js/screens/18-manage.js"></script>
   <script src="js/16-actions.js"></script>
   <script src="js/17-main.js"></script>
 </body>

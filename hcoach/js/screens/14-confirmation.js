@@ -3,10 +3,9 @@
  * Banner chúc mừng (pháo giấy) + vé kiểu boarding pass.
  * ========================================================================= */
 
-// Màu & chữ viết tắt nhà xe (lấy từ danh sách đối tác)
+// Màu & chữ viết tắt nhà xe
 function operatorStyle(name) {
-  const p = (typeof PARTNERS !== 'undefined' ? PARTNERS : []).find(x => x.name === name);
-  return { color: p ? p.color : '#0F4C81', initials: p ? p.initials : (name || 'HC').split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase() };
+  return { color: '#0F4C81', initials: (name || 'HC').split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase() };
 }
 
 function renderConfirmationScreen() {
@@ -87,7 +86,7 @@ function renderConfirmationScreen() {
       </article>
 
       <div class="cf-actions">
-        <button type="button" class="cf-btn" onclick="showToast('E-ticket ${b.id} downloaded!', 'success')">${icon('download', 16)} Download</button>
+        <button type="button" class="cf-btn" onclick="window.print()" title="Choose “Save as PDF” in the print window">${icon('download', 16)} Download</button>
         <button type="button" class="cf-btn" onclick="copyText('H Coach Ticket ${b.id}: ${escapeHtml(b.from)} -> ${escapeHtml(b.to)} (${b.date})'); showToast('Ticket details copied to clipboard!', 'success');">${icon('share', 16)} Share</button>
         <button type="button" class="cf-btn" onclick="navigate('home')">${icon('arrowLeft', 16)} Back to Home</button>
         <button type="button" class="sum-go cf-go" onclick="navigate('trips')">View My Trips ${icon('arrowRight', 16)}</button>
@@ -98,7 +97,7 @@ function renderConfirmationScreen() {
         <ul>
           <li>${icon('clock', 14)} <span>Arrive at the pick-up point 20–30 minutes before departure.</span></li>
           <li>${icon('qr', 14)} <span>Have your QR e-ticket ready on your phone — no printing needed.</span></li>
-          <li>${icon('headphones', 14)} <span>Need to change plans? Our 24/7 team is in the <a href="javascript:void(0)" onclick="navigatePage('help')">Help center</a>.</span></li>
+          <li>${icon('x', 14)} <span>Need to change plans? Cancel from My Trips any time before departure.</span></li>
         </ul>
       </div>
     </div>

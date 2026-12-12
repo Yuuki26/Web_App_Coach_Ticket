@@ -2,7 +2,7 @@
  * 3. APPLICATION STATE
  * ========================================================================= */
 const state = {
-  screen: 'home', // home | search | seats | passenger | payment | confirmation | trips | page
+  screen: 'home', // home | search | seats | passenger | payment | confirmation | trips | page | account | manage
 
   // Trang thông tin (About, Blog, Help...) — xem js/screens/16-info-pages.js
   pageId: null,
@@ -11,6 +11,8 @@ const state = {
   faqQuery: '',
   mobileMenuOpen: false,
   authModalOpen: false,
+  account: null, // form "My account" — xem js/screens/17-account.js
+  manage: null,  // màn hình quản lý — xem js/screens/18-manage.js
   authTab: 'login',
   authUser: null,
   authForm: { name: '', email: '', phone: '', password: '', confirm: '' },
@@ -22,13 +24,12 @@ const state = {
 
   query: {
     from: 'Ho Chi Minh City',
-    to: 'Lam Dong (Da Lat)',
+    to: 'Lam Dong',
     date: getDefaultDate(),
-    returnDate: '',
     passengers: 1
   },
   openCityDropdown: null, // 'from' | 'to' | null
-  openDatePicker: null,   // 'date' | 'returnDate' | null (lịch chọn ngày)
+  openDatePicker: null,   // 'date' | null (lịch chọn ngày)
   calView: null,          // { y, m } tháng đang xem trên lịch
   citySearchText: '',
 

@@ -97,7 +97,7 @@ CREATE TABLE routes (                                  -- [A]
   updated_at           DATETIME(6)   NOT NULL,
   created_by           VARCHAR(150)  NOT NULL,
   updated_by           VARCHAR(150)  NOT NULL,
-  UNIQUE KEY uq_routes_origin_destination (origin, destination)
+  UNIQUE KEY uq_routes_cities_stations (origin, destination, origin_station, destination_station)
 );
 
 CREATE TABLE trips (                                   -- [A]

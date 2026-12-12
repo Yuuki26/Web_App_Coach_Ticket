@@ -1,5 +1,5 @@
 /* =========================================================================
- * 8. ALL 63 VIETNAM PROVINCES DROPDOWN PICKER
+ * 8. ALL 34 VIETNAM PROVINCES DROPDOWN PICKER
  * ========================================================================= */
 function renderCityOptions(field, searchText) {
   const exclude = field === 'from' ? '' : state.query.from;

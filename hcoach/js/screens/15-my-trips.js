@@ -106,7 +106,7 @@ function renderMyTripsScreen() {
           <div class="tmodal-body">
             <div class="pay-qr-box">${renderQrSvg(qrTrip.id, 150)}<span class="appx-qr-scan" aria-hidden="true"></span></div>
             <p>${escapeHtml(qrTrip.operator)} · ${escapeHtml(qrTrip.pickupStation || '')}</p>
-            <button type="button" class="sum-go" onclick="showToast('Saved e-ticket ${qrTrip.id}!', 'success')">${icon('download', 15)} Download E-Ticket</button>
+            <button type="button" class="sum-go" onclick="window.print()" title="Choose “Save as PDF” in the print window">${icon('download', 15)} Download E-Ticket</button>
           </div>
         </div>
       </div>`;

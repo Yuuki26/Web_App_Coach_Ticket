@@ -1,7 +1,6 @@
 /* =========================================================================
  * 16. TRANG THÔNG TIN + FOOTER + BANNER APP
  * -------------------------------------------------------------------------
- * - renderAppBanner(): khối "Travel smarter with the H Coach app" (trang chủ)
  * - renderFooter():    footer dùng chung cho trang chủ và các trang thông tin
  * - renderInfoPage():  màn hình state.screen === 'page' (About, Careers, Blog...)
  * Nội dung chữ nằm ở js/data/03-site-pages.js
@@ -9,81 +8,6 @@
 
 const SPARKLE_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0c.6 5.6 3.4 8.6 12 12-8.6 3.4-11.4 6.4-12 12-.6-5.6-3.4-8.6-12-12 8.6-3.4 11.4-6.4 12-12z" fill="currentColor"/></svg>';
 const fxPhaseNow = () => (-(performance.now() / 1000)).toFixed(3) + 's';
-
-/* ---------------------------------------------------------------------------
- * BANNER TẢI APP
- * ------------------------------------------------------------------------- */
-function renderAppBanner() {
-  return `
-    <section class="section appx-section" style="--fx-t:${fxPhaseNow()};">
-      <div class="container">
-        <div class="appx">
-          <span class="appx-aurora appx-aurora--1" aria-hidden="true"></span>
-          <span class="appx-aurora appx-aurora--2" aria-hidden="true"></span>
-          ${Array.from({ length: 10 }, (_, k) => `<span class="appx-spark" style="left:${(k * 41 + 9) % 96}%;top:${(k * 29 + 13) % 88}%;--d:${(k * 0.43).toFixed(2)}s;">${SPARKLE_SVG}</span>`).join('')}
-
-          <div class="appx-copy">
-            <span class="appx-eyebrow">${icon('smartphone', 13)} Now on iOS &amp; Android</span>
-            <h2 class="appx-title">Travel smarter with the <span>H Coach app</span></h2>
-            <p class="appx-desc">Manage bookings offline, track your coach live along Vietnam's highways, and unlock exclusive app-only fares on iOS and Android.</p>
-            <ul class="appx-feats">
-              <li><span>${icon('ticket', 14)}</span> Offline QR tickets</li>
-              <li><span>${icon('mapPin', 14)}</span> Live coach tracking</li>
-              <li><span>${icon('tag', 14)}</span> App-only fares</li>
-            </ul>
-            <div class="appx-stores">
-              <button type="button" class="appx-store" onclick="showToast('H Coach for iOS — App Store link copied!', 'info')">
-                ${icon('smartphone', 22)}
-                <span><small>Download on the</small>App Store</span>
-              </button>
-              <button type="button" class="appx-store" onclick="showToast('H Coach for Android — Google Play link copied!', 'info')">
-                ${icon('download', 22)}
-                <span><small>Get it on</small>Google Play</span>
-              </button>
-            </div>
-          </div>
-
-          <div class="appx-visual">
-            <div class="appx-phone">
-              <div class="appx-notch"></div>
-              <div class="appx-screen">
-                <div class="appx-app-top">
-                  <span class="brand-badge" style="width:22px;height:22px;font-size:0.7rem;border-radius:6px;">H</span>
-                  <strong>My trip</strong>
-                  <span class="appx-live"><i></i> Live</span>
-                </div>
-                <div class="appx-ticket">
-                  <div class="appx-ticket-route">
-                    <div><small>From</small><b>HCMC</b></div>
-                    <span class="appx-ticket-line"><i>${icon('bus', 12)}</i></span>
-                    <div style="text-align:right;"><small>To</small><b>Đà Lạt</b></div>
-                  </div>
-                  <div class="appx-ticket-meta">
-                    <span><small>Departs</small>22:30</span>
-                    <span><small>Seat</small>1C</span>
-                    <span><small>Deck</small>Lower</span>
-                  </div>
-                  <div class="appx-ticket-qr">${renderQrSvg('HCOACH-APP-DEMO', 74)}</div>
-                </div>
-                <div class="appx-eta">${icon('clock', 13)} <span>Coach arrives in <b>10 min</b></span></div>
-              </div>
-            </div>
-            <div class="appx-float appx-float--a">${icon('checkCircle', 15)} Ticket confirmed</div>
-            <div class="appx-float appx-float--b">${icon('calendar', 15)} Departure reminder set</div>
-
-            <div class="appx-qr">
-              <div class="appx-qr-box">
-                ${renderQrSvg('HCOACH-VN-APP', 88)}
-                <span class="appx-qr-scan" aria-hidden="true"></span>
-              </div>
-              <span>Scan to download</span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-  `;
-}
 
 /* ---------------------------------------------------------------------------
  * FOOTER
@@ -96,7 +20,7 @@ function renderFooter() {
         <div class="footx-news">
           <div>
             <h3>Get travel deals in your inbox</h3>
-            <p>Flash sales, new routes and holiday travel tips — once or twice a month.</p>
+            <p>New routes and holiday travel tips — once or twice a month.</p>
           </div>
           <form class="footx-form" onsubmit="subscribeNewsletter(event)">
             <span class="footx-form-ic">${icon('mail', 16)}</span>
@@ -205,7 +129,7 @@ function renderPageCta() {
           <span class="pg-cta-spark" aria-hidden="true">${SPARKLE_SVG}</span>
           <div>
             <h3>Ready for your next trip?</h3>
-            <p>Compare coaches across 63 provinces and book your seat in about a minute.</p>
+            <p>Compare coaches across all 34 provinces and cities and book your seat in about a minute.</p>
           </div>
           <div class="pg-cta-actions">
             <button type="button" class="btn btn-primary btn-lg search-go" onclick="navigate('home')">${icon('search', 16)} Find a coach</button>
@@ -258,7 +182,7 @@ function renderAboutPage() {
       </div>
     </section>
 
-    <section class="container pg-section">
+    ${a.timeline.length ? `<section class="container pg-section">
       ${pgHead('Our journey', 'Milestones along the road')}
       <div class="pg-timeline">
         ${a.timeline.map((t, i) => `
@@ -268,7 +192,7 @@ function renderAboutPage() {
             <h3>${t.title}</h3><p>${t.desc}</p>
           </div>`).join('')}
       </div>
-    </section>
+    </section>` : ''}
   `;
 }
 

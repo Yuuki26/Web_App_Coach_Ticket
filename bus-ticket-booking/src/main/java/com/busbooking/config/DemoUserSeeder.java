@@ -32,7 +32,6 @@ public class DemoUserSeeder implements CommandLineRunner {
     private static final List<Demo> ACCOUNTS = List.of(
             new Demo("admin@test.com", "Admin123!", "Alex Morgan", "+1 555 0101", Role.ADMIN),
             new Demo("manager@test.com", "Manager123!", "Taylor Brooks", "+1 555 0102", Role.MANAGER),
-            new Demo("driver@test.com", "Driver123!", "Chris Walker", "+1 555 0103", Role.DRIVER),
             new Demo("customer@test.com", "Customer123!", "Jordan Lee", "+1 555 0104", Role.CUSTOMER));
 
     private final UserRepository users;

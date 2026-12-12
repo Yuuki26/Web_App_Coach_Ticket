@@ -1,6 +1,8 @@
 package com.busbooking;
 
 import com.busbooking.config.DataSeeder;
+import com.busbooking.config.DriverRoleRemoval;
+import com.busbooking.model.Role;
 import com.busbooking.dto.TripResponse;
 import com.busbooking.model.User;
 import com.busbooking.model.UserStatus;
@@ -15,12 +17,14 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 
 import java.time.LocalDate;
+import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
 
@@ -46,6 +50,8 @@ class AuthApiTests {
 
     @Autowired MockMvc mvc;
     @Autowired UserRepository users;
+    @Autowired JdbcTemplate jdbc;
+    @Autowired DriverRoleRemoval driverRoleRemoval;
     @Autowired TripService tripService;
     @MockitoSpyBean AccountMailer mailer;
 
@@ -165,8 +171,52 @@ class AuthApiTests {
     void everyDemoRoleCanLogIn() throws Exception {
         assertEquals("ADMIN", field(login("admin@test.com", "Admin123!"), "$.user.role"));
         assertEquals("MANAGER", field(login("manager@test.com", "Manager123!"), "$.user.role"));
-        assertEquals("DRIVER", field(login("driver@test.com", "Driver123!"), "$.user.role"));
         assertEquals("CUSTOMER", field(login("customer@test.com", "Customer123!"), "$.user.role"));
+    }
+
+    @Test
+    void thereAreThreeRolesAndNoSampleDriver() throws Exception {
+        assertEquals(List.of("CUSTOMER", "MANAGER", "ADMIN"), Arrays.stream(Role.values()).map(Enum::name).toList());
+        mvc.perform(post("/api/v1/auth/login").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"email\":\"driver@test.com\",\"password\":\"Driver123!\"}"))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void driverAccountsInAnOlderDatabaseAreRemoved() {
+        jdbc.execute("alter table users alter column role varchar(20)"); // an older column still accepts DRIVER
+        String hired = "hired" + UUID.randomUUID() + "@hcoach.example";
+        for (String email : List.of("driver@test.com", hired)) {
+            users.save(new User(email, "x", "Old Account", null, Role.CUSTOMER, UserStatus.ACTIVE));
+            jdbc.update("update users set role = 'DRIVER' where email = ?", email);
+        }
+
+        driverRoleRemoval.run();
+
+        assertEquals(0, count("select count(*) from users where role = 'DRIVER'"));
+        assertEquals(0, count("select count(*) from users where email = 'driver@test.com'")); // the sample one goes
+        assertEquals(1, count("select count(*) from users where email = '" + hired + "' and role = 'CUSTOMER'"));
+        driverRoleRemoval.run(); // nothing left to do
+    }
+
+    @Test
+    void aSampleDriverWithABookingIsKeptButSwitchedOff() {
+        users.save(new User("driver@test.com", "x", "Old Account", null, Role.CUSTOMER, UserStatus.ACTIVE));
+        jdbc.execute("alter table users alter column role varchar(20)");
+        jdbc.update("update users set role = 'DRIVER' where email = 'driver@test.com'");
+        jdbc.update("update bookings set customer_id = (select id from users where email = 'driver@test.com') "
+                + "where booking_code = 'HC-48213'");
+
+        driverRoleRemoval.run();
+
+        assertEquals(1, count("select count(*) from users where email = 'driver@test.com' "
+                + "and role = 'CUSTOMER' and status = 'DEACTIVATED'"));
+        jdbc.update("update bookings set customer_id = null where booking_code = 'HC-48213'");
+        jdbc.update("delete from users where email = 'driver@test.com'");
+    }
+
+    private int count(String sql) {
+        return jdbc.queryForObject(sql, Integer.class);
     }
 
     // ---------- tokens ----------

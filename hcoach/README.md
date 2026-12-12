@@ -46,7 +46,6 @@ To add an address, update `js/router.js` and `serve.json`.
 | Admin | `admin@test.com` | `Admin123!` | **Manage**, including users and the audit log |
 | Manager | `manager@test.com` | `Manager123!` | **Manage** |
 | Customer | `customer@test.com` | `Customer123!` | My Trips and My account |
-| Driver | `driver@test.com` | `Driver123!` | Same as a customer |
 
 Find a sample booking with code `HC-48213` and email `sam@example.com`.
 

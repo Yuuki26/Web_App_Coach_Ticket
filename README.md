@@ -15,7 +15,6 @@ The backend creates one verified account for each role when it starts.
 | Admin | `admin@test.com` | `Admin123!` | Everything a manager can, plus users and the audit log |
 | Manager | `manager@test.com` | `Manager123!` | Manage trips, operators, coaches, routes and promo codes; view bookings |
 | Customer | `customer@test.com` | `Customer123!` | Book, see own trips, edit profile and password |
-| Driver | `driver@test.com` | `Driver123!` | Same as a customer (driver features are not built) |
 
 To try **My Trips → Find my booking** without booking first: code `HC-48213`, email `sam@example.com`.
 
@@ -112,8 +111,6 @@ cd bus-ticket-booking
 hcoach/                 Website (the current frontend)
 bus-ticket-booking/     Backend API
 docs/database/          Database schema (hcoach_backend_schema.sql)
-docs/BACKEND_PLAN.md    Early plan against the course requirements (its status marks are out of date)
-frontend/               Older copy of the website, kept for reference
 ```
 
 The sample data covers all 34 provinces and cities with 144 routes and 10 made-up operators.

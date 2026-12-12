@@ -66,7 +66,6 @@ Created on startup (`app.seed.demo-users=true`), already verified.
 | Admin | `admin@test.com` | `Admin123!` | `/api/v1/admin/**` and `/api/v1/manage/**` |
 | Manager | `manager@test.com` | `Manager123!` | `/api/v1/manage/**` |
 | Customer | `customer@test.com` | `Customer123!` | Own profile and bookings |
-| Driver | `driver@test.com` | `Driver123!` | Same as a customer |
 
 Sample booking for the lookup endpoint: `HC-48213` / `sam@example.com`.
 
@@ -97,6 +96,8 @@ change riders' bookings.
 - **From before the July 2025 province merger:** nothing to do. `config/ProvinceUpgrade.java` renames the
   routes to the 34 provinces on start and retires the few that now start and end in one province.
   Accounts and bookings are kept.
+- **With driver accounts (the role was dropped):** nothing to do. `config/DriverRoleRemoval.java` deletes the
+  sample driver on start and turns any other driver into a customer.
 - **From before coaches and promo codes existed:** the tables changed, so drop the database once
   (`DROP DATABASE hcoach;`) and start the app. **This deletes all accounts and bookings.**
 
@@ -261,7 +262,7 @@ Codes: `VALIDATION_FAILED`, `BAD_REQUEST`, `INVALID_TOKEN`, `WRONG_PASSWORD` (40
 - **Login** uses a 15-minute JWT access token (HS256) and a 7-day refresh token. Refresh tokens are
   single-use; replaying an old one revokes all of that user's sessions. Only SHA-256 hashes of refresh and
   verification tokens are stored. Passwords are hashed with BCrypt (cost 12).
-- **Roles**: Customer, Driver, Manager, Admin. New sign-ups are customers.
+- **Roles**: Customer, Manager, Admin. New sign-ups are customers.
 - **Security headers**: Content-Security-Policy, X-Frame-Options, X-Content-Type-Options, Referrer-Policy.
   CSRF tokens are not needed because the token travels in a header, not a cookie.
 - **Price** is calculated on the server in whole VND: seat price, +30.000 ₫ for rows 1–2, promo
@@ -278,5 +279,4 @@ Codes: `VALIDATION_FAILED`, `BAD_REQUEST`, `INVALID_TOKEN`, `WRONG_PASSWORD` (40
 - Real payment: a booking is confirmed without charging.
 - Booking confirmation and reminder emails.
 - A cancellation deadline (such as 24 hours before departure) and refunds.
-- Booking holds that expire, dynamic pricing, trip status workflow (boarding → departed → arrived),
-  driver assignment and passenger lists.
+- Booking holds that expire, dynamic pricing and a trip status workflow (boarding → departed → arrived).

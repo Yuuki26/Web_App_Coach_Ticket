@@ -107,8 +107,6 @@ class ManagementApiTests {
     void onlyManagersAndAdminsCanManage() throws Exception {
         call(HttpMethod.GET, "/api/v1/manage/routes", token("customer@test.com", "Customer123!"), null)
                 .andExpect(status().isForbidden());
-        call(HttpMethod.GET, "/api/v1/manage/routes", token("driver@test.com", "Driver123!"), null)
-                .andExpect(status().isForbidden());
         call(HttpMethod.GET, "/api/v1/manage/routes", manager, null).andExpect(status().isOk());
         call(HttpMethod.GET, "/api/v1/manage/routes", admin, null).andExpect(status().isOk());
         // User management is admin-only.
@@ -281,19 +279,23 @@ class ManagementApiTests {
 
     @Test
     void adminManagesUsersWithGuardRails() throws Exception {
-        String email = "driver" + SEQ.incrementAndGet() + "@hcoach.example";
+        String email = "rider" + SEQ.incrementAndGet() + "@hcoach.example";
         long user = ((Number) JsonPath.read(body(call(HttpMethod.POST, "/api/v1/admin/users", admin,
-                "{\"email\":\"" + email + "\",\"password\":\"Driver#123\",\"fullName\":\"Trần Văn Lái\",\"role\":\"DRIVER\"}")
+                "{\"email\":\"" + email + "\",\"password\":\"Rider#123\",\"fullName\":\"Trần Văn An\",\"role\":\"CUSTOMER\"}")
                 .andExpect(status().isCreated())), "$.user.id")).longValue();
 
-        token(email, "Driver#123"); // created active and verified
+        token(email, "Rider#123"); // created active and verified
+
+        call(HttpMethod.POST, "/api/v1/admin/users", admin,
+                "{\"email\":\"x" + email + "\",\"password\":\"Rider#123\",\"fullName\":\"No Such Role\",\"role\":\"DRIVER\"}")
+                .andExpect(status().isBadRequest());
 
         call(HttpMethod.PATCH, "/api/v1/admin/users/" + user + "/role", admin, "{\"role\":\"MANAGER\"}")
                 .andExpect(jsonPath("$.user.role").value("MANAGER"));
         call(HttpMethod.POST, "/api/v1/admin/users/" + user + "/deactivate", admin, null)
                 .andExpect(jsonPath("$.user.status").value("DEACTIVATED"));
         mvc.perform(post("/api/v1/auth/login").contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"email\":\"" + email + "\",\"password\":\"Driver#123\"}"))
+                        .content("{\"email\":\"" + email + "\",\"password\":\"Rider#123\"}"))
                 .andExpect(status().isForbidden()).andExpect(jsonPath("$.code").value("ACCOUNT_DISABLED"));
         call(HttpMethod.POST, "/api/v1/admin/users/" + user + "/reactivate", admin, null)
                 .andExpect(jsonPath("$.user.status").value("ACTIVE"));

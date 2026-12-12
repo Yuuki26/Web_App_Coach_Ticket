@@ -13,7 +13,7 @@ function newAccountForm() {
   };
 }
 
-const ROLE_LABELS = { CUSTOMER: 'Customer', DRIVER: 'Driver', MANAGER: 'Manager', ADMIN: 'Admin' };
+const ROLE_LABELS = { CUSTOMER: 'Customer', MANAGER: 'Manager', ADMIN: 'Admin' };
 
 async function loadAccount() {
   const form = state.account;

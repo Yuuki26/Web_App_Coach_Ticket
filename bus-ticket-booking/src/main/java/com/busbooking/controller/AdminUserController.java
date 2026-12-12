@@ -41,7 +41,7 @@ public class AdminUserController {
         return service.get(id);
     }
 
-    /** Creates an active, verified account with any role (e.g. a new driver or manager). */
+    /** Creates an active, verified account with any role (e.g. a new manager). */
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public UserAdminDtos.Response create(@Valid @RequestBody UserAdminDtos.Create req) {

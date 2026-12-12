@@ -6,11 +6,9 @@
 -- Enums are stored as text (EnumType.STRING). Money is whole VND.
 -- Tables marked [A] also carry the four audit columns from Auditable.
 --
--- Difference from the backend as it stands (decided 2026-12-11): users.role has no DRIVER.
 -- Seat selection is kept: a coach has seat_rows rows of seats A-D, and each booking lists
 -- the seats it holds in booking_seats. There is no seat table: the seat labels are generated
 -- in code, and a seat is taken when a CONFIRMED booking of the same trip lists it.
--- The Java code on `main` still has the DRIVER role until it is changed to match.
 
 CREATE DATABASE IF NOT EXISTS hcoach CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE hcoach;

@@ -1,104 +1,126 @@
 /* =========================================================================
  * 15. SCREEN 7: MY TRIPS
+ * Mỗi chuyến là một tấm vé ngang: phần chính + cuống vé (QR mini, nút xem vé).
  * ========================================================================= */
 function renderMyTripsScreen() {
   const tabs = [
-    { id: 'upcoming', lbl: 'Upcoming' },
-    { id: 'completed', lbl: 'Completed' },
-    { id: 'cancelled', lbl: 'Cancelled' }
+    { id: 'upcoming', lbl: 'Upcoming', ic: 'calendar' },
+    { id: 'completed', lbl: 'Completed', ic: 'checkCircle' },
+    { id: 'cancelled', lbl: 'Cancelled', ic: 'x' }
   ];
-  const badgeMap = {
-    upcoming: { lbl: 'Upcoming', cls: 'badge-green' },
-    completed: { lbl: 'Completed', cls: 'badge-gray' },
-    cancelled: { lbl: 'Cancelled', cls: 'badge-red' }
-  };
+  const statusLbl = { upcoming: 'Upcoming', completed: 'Completed', cancelled: 'Cancelled' };
+  const countOf = (s) => state.myTrips.filter(t => t.status === s).length;
   const items = state.myTrips.filter(t => t.status === state.tripsTab);
   const qrTrip = state.qrModalTripId ? state.myTrips.find(t => t.id === state.qrModalTripId) : null;
 
   return `
-    <div style="background:var(--navy);color:#fff;padding:34px 0 46px;">
-      <div class="container-md">
-        <button type="button" class="flex items-center gap-2 text-sm mb-3" style="color:rgba(255,255,255,0.78);" onclick="navigate('home')">${icon('arrowLeft', 15)} Back to home</button>
-        <h1 style="font-size:1.6rem;font-weight:800;">My Trips</h1>
-        <p class="text-sm mt-2" style="color:rgba(255,255,255,0.72);">All your H Coach Vietnam bookings & QR e-tickets in one place</p>
+    <section class="pg-hero trips-hero" style="--c1:#FFB347;--c2:#FF5E00;--fx-t:${(-(performance.now() / 1000)).toFixed(3)}s;">
+      <div class="pg-hero-sky" aria-hidden="true">
+        <span class="pg-hero-glow pg-hero-glow--1"></span>
+        <span class="pg-hero-glow pg-hero-glow--2"></span>
+        ${Array.from({ length: 18 }, (_, k) => `<span class="hero-star" style="left:${(k * 41 + 3) % 100}%;top:${(k * 27 + 11) % 85}%;width:2px;height:2px;--d:${(k * 0.29).toFixed(2)}s;--s:${(2.4 + (k % 4) * 0.7).toFixed(1)}s;"></span>`).join('')}
       </div>
-    </div>
+      <div class="container-md pg-hero-inner">
+        <nav class="pg-crumbs"><a href="javascript:void(0)" onclick="navigate('home')">${icon('arrowLeft', 12)} Back to home</a></nav>
+        <span class="pg-eyebrow"><span class="pg-eyebrow-star">${SPARKLE_SVG}</span> Your journeys</span>
+        <h1 class="pg-title">My Trips</h1>
+        <p class="pg-sub">All your H Coach Vietnam bookings &amp; QR e-tickets in one place</p>
+        <div class="trips-stats">
+          <span class="ts ts--up"><b>${countOf('upcoming')}</b> upcoming</span>
+          <span class="ts ts--done"><b>${countOf('completed')}</b> completed</span>
+          <span class="ts ts--cx"><b>${countOf('cancelled')}</b> cancelled</span>
+        </div>
+      </div>
+    </section>
 
-    <div class="container-md" style="margin-top:-24px;padding-bottom:60px;display:flex;flex-direction:column;gap:18px;">
-      <div class="card" style="padding:6px;display:flex;gap:4px;">
+    <div class="container-md trips-wrap">
+      <div class="trips-tabs">
         ${tabs.map(t => `
-          <button type="button" class="deck-tab ${state.tripsTab === t.id ? 'active' : ''}" style="flex:1;padding:10px;${state.tripsTab === t.id ? 'background:var(--navy);color:#fff;' : ''}" onclick="state.tripsTab='${t.id}'; render();">${t.lbl}</button>
+          <button type="button" class="${state.tripsTab === t.id ? 'active' : ''} trips-tab--${t.id}" onclick="state.tripsTab='${t.id}'; render();">
+            ${icon(t.ic, 14)} ${t.lbl} <span>${countOf(t.id)}</span>
+          </button>
         `).join('')}
       </div>
 
-      ${items.length === 0 ? `
-        <div class="card" style="text-align:center;padding:52px 20px;">
-          <div class="text-muted mb-3">${icon('ticket', 38)}</div>
-          <h3 class="font-bold mb-2">No ${state.tripsTab} trips</h3>
-          <p class="text-sm text-muted mb-4">Ready to explore Vietnam on your next intercity journey?</p>
-          <button type="button" class="btn btn-primary" onclick="navigate('home')">Browse routes</button>
+      <form onsubmit="findBooking(event)" class="flex gap-3 mb-4" style="flex-wrap:wrap;">
+        <input class="input" style="flex:1;min-width:160px;" required placeholder="Booking code (e.g. HC-12345)" value="${escapeHtml(state.findForm.code)}" oninput="state.findForm.code=this.value"/>
+        <input class="input" style="flex:1;min-width:200px;" type="email" required placeholder="Email used for the booking" value="${escapeHtml(state.findForm.email)}" oninput="state.findForm.email=this.value"/>
+        <button type="submit" class="btn btn-primary">${icon('search', 14)} Find booking</button>
+      </form>
+      ${state.tripsError ? `<p role="alert" class="mb-4" style="color:#c0262d;font-weight:600;">${escapeHtml(state.tripsError)}</p>` : ''}
+
+      ${state.tripsLoading ? `
+        <div class="trip-empty"><div class="trip-empty-ic">${icon('ticket', 30)}</div><h3>Loading your trips…</h3></div>
+      ` : items.length === 0 ? `
+        <div class="trip-empty">
+          <div class="trip-empty-ic">${icon('ticket', 30)}</div>
+          <h3>No ${state.tripsTab} trips</h3>
+          <p>Ready to explore Vietnam on your next intercity journey?</p>
+          <button type="button" class="btn btn-primary" onclick="navigate('home')">${icon('search', 14)} Browse routes</button>
         </div>
-      ` : items.map(t => `
-        <div class="card p-5">
-          <div class="flex items-center justify-between gap-3 mb-3" style="align-items:flex-start;">
-            <div>
-              <div class="flex items-center gap-2 font-extrabold" style="font-size:1.05rem;flex-wrap:wrap;">
-                <span>${escapeHtml(t.from)}</span>
-                <span class="text-orange">${icon('arrowRight', 14)}</span>
-                <span>${escapeHtml(t.to)}</span>
+      ` : items.map((t, i) => {
+        const op = operatorStyle(t.operator);
+        return `
+        <article class="mytrip mytrip--${t.status}" style="--op:${op.color};--i:${i};">
+          <div class="mytrip-main">
+            <div class="mytrip-head">
+              <span class="mytrip-avatar">${op.initials}</span>
+              <div style="min-width:0;flex:1;">
+                <div class="mytrip-route">
+                  <span>${escapeHtml(t.from)}</span>
+                  <span class="mytrip-track"><i>${icon('bus', 11)}</i></span>
+                  <span>${escapeHtml(t.to)}</span>
+                </div>
+                <div class="mytrip-meta">${icon('calendar', 12)} ${t.date} <i></i> ${icon('clock', 12)} ${t.departure} → ${t.arrival} <i></i> ${t.busType}</div>
               </div>
-              <div class="text-xs text-muted mt-2">${t.date} · Booking ID: <strong class="text-navy" style="font-family:monospace;">${t.id}</strong></div>
+              <span class="mytrip-status">${t.status === 'upcoming' ? '<i></i>' : ''}${statusLbl[t.status]}</span>
             </div>
-            <span class="badge ${badgeMap[t.status].cls}">${badgeMap[t.status].lbl}</span>
-          </div>
-
-          <div class="grid-3 mb-4" style="grid-template-columns:repeat(3,1fr);gap:12px;">
-            <div><div class="text-xs text-muted">Operator</div><div class="font-bold text-sm">${escapeHtml(t.operator)}</div></div>
-            <div><div class="text-xs text-muted">Seats</div><div class="font-bold text-sm">${t.seats.join(', ')}</div></div>
-            <div><div class="text-xs text-muted">Total paid</div><div class="font-extrabold text-sm text-orange">${formatVND(t.price)}</div></div>
-          </div>
-
-          <div class="flex items-center justify-between gap-3" style="padding-top:12px;border-top:1px solid var(--border);flex-wrap:wrap;">
-            <span class="text-xs text-muted flex items-center gap-2">${icon('clock', 12)} ${t.departure} → ${t.arrival} (${t.busType})</span>
-            <div class="flex gap-3">
-              <button type="button" class="text-xs font-bold text-navy flex items-center gap-2" style="gap:4px;" onclick="state.qrModalTripId='${t.id}'; render();">
-                ${icon('qr', 13)} View E-Ticket
-              </button>
-              ${t.status === 'upcoming' ? `
-                <button type="button" class="text-xs font-bold text-danger" onclick="state.cancelModalTripId='${t.id}'; render();">Cancel</button>
-              ` : ''}
+            <div class="mytrip-info">
+              <div><small>Operator</small><b>${escapeHtml(t.operator)}</b></div>
+              <div><small>Seats</small><div class="mytrip-seats">${t.seats.map(s => `<span>${s}</span>`).join('')}</div></div>
+              <div><small>Total paid</small><b class="mytrip-price">${formatVND(t.price)}</b></div>
             </div>
           </div>
-        </div>
-      `).join('')}
+          <div class="mytrip-stub">
+            <div class="mytrip-qr">${renderQrSvg(t.id, 64)}</div>
+            <code>${t.id}</code>
+            <button type="button" class="mytrip-view" onclick="state.qrModalTripId='${t.id}'; render();">${icon('qr', 13)} View e-ticket</button>
+            ${t.status === 'upcoming' ? `<button type="button" class="mytrip-cancel" onclick="state.cancelModalTripId='${t.id}'; render();">Cancel trip</button>` : ''}
+          </div>
+        </article>`;
+      }).join('')}
     </div>
 
-    ${qrTrip ? `
+    ${qrTrip ? (() => {
+      const op = operatorStyle(qrTrip.operator);
+      return `
       <div class="modal-backdrop" onclick="state.qrModalTripId=null; render();">
-        <div class="modal-box" style="text-align:center;" onclick="event.stopPropagation()">
-          <div class="flex items-center justify-between mb-3">
-            <strong class="text-navy" style="font-family:monospace;">${qrTrip.id}</strong>
-            <button type="button" onclick="state.qrModalTripId=null; render();">${icon('x', 18)}</button>
+        <div class="modal-box tmodal" style="--op:${op.color};" onclick="event.stopPropagation()">
+          <div class="tmodal-top">
+            <button type="button" class="tmodal-x" onclick="state.qrModalTripId=null; render();">${icon('x', 16)}</button>
+            <code>${qrTrip.id}</code>
+            <h3>${escapeHtml(qrTrip.from)} → ${escapeHtml(qrTrip.to)}</h3>
+            <p>${qrTrip.date} · ${qrTrip.departure} · Seats ${qrTrip.seats.join(', ')}</p>
           </div>
-          <div class="font-extrabold mb-2">${escapeHtml(qrTrip.from)} → ${escapeHtml(qrTrip.to)}</div>
-          <div class="text-xs text-muted mb-4">${qrTrip.date} · ${qrTrip.departure} · Seats ${qrTrip.seats.join(', ')}</div>
-          <div style="display:inline-block;padding:12px;border:1px solid var(--border);border-radius:14px;background:var(--bg);margin-bottom:14px;">
-            ${renderQrSvg(qrTrip.id, 140)}
+          <div class="voucher-cut" aria-hidden="true"></div>
+          <div class="tmodal-body">
+            <div class="pay-qr-box">${renderQrSvg(qrTrip.id, 150)}<span class="appx-qr-scan" aria-hidden="true"></span></div>
+            <p>${escapeHtml(qrTrip.operator)} · ${escapeHtml(qrTrip.pickupStation || '')}</p>
+            <button type="button" class="sum-go" onclick="window.print()" title="Choose “Save as PDF” in the print window">${icon('download', 15)} Download E-Ticket</button>
           </div>
-          <div class="text-xs text-muted mb-4">${escapeHtml(qrTrip.operator)} · ${escapeHtml(qrTrip.pickupStation || '')}</div>
-          <button type="button" class="btn btn-primary btn-full" onclick="showToast('Saved e-ticket ${qrTrip.id}!', 'success')">${icon('download', 15)} Download E-Ticket</button>
         </div>
-      </div>
-    ` : ''}
+      </div>`;
+    })() : ''}
 
     ${state.cancelModalTripId ? `
       <div class="modal-backdrop" onclick="state.cancelModalTripId=null; render();">
-        <div class="modal-box" onclick="event.stopPropagation()">
-          <h3 class="font-extrabold mb-2" style="font-size:1.1rem;">Cancel booking?</h3>
-          <p class="text-sm text-muted mb-4">You'll receive a full refund since your trip is more than 24h away. This action cannot be undone.</p>
-          <div class="flex gap-3">
-            <button type="button" class="btn btn-outline" style="flex:1;" onclick="state.cancelModalTripId=null; render();">Keep booking</button>
-            <button type="button" class="btn btn-danger" style="flex:1;" onclick="confirmCancelTrip()">Yes, cancel</button>
+        <div class="modal-box cmodal" onclick="event.stopPropagation()">
+          <span class="cmodal-ic">${icon('alertCircle', 26)}</span>
+          <h3>Cancel booking ${state.cancelModalTripId}?</h3>
+          <p>Your seats will be released. This action cannot be undone.</p>
+          <div class="cmodal-actions">
+            <button type="button" class="pax-back" onclick="state.cancelModalTripId=null; render();">Keep booking</button>
+            <button type="button" class="cmodal-yes" onclick="confirmCancelTrip()">Yes, cancel</button>
           </div>
         </div>
       </div>

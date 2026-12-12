@@ -1,0 +1,82 @@
+/* =========================================================================
+ * 10. HEADER ACCOUNT BUTTONS, MY ACCOUNT, MANAGEMENT
+ * ========================================================================= */
+.nav-actions .hdr-name {
+  display: inline-block;
+  max-width: 140px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: bottom;
+}
+.nav-actions .nav-link, .nav-actions .btn { white-space: nowrap; }
+/* Màn hình vừa: các nút phụ chỉ còn biểu tượng để header không bị tràn */
+@media (max-width: 1239px) {
+  .hdr-lbl { display: none; }
+  .nav-actions .hdr-name { max-width: 90px; }
+}
+
+.panel {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  padding: 20px;
+}
+
+.field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.field > span { font-size: 0.8rem; font-weight: 600; }
+.field > small, .form-hint { font-size: 0.78rem; color: var(--muted); }
+.field-check { flex-direction: row; align-items: center; gap: 8px; align-self: end; padding-bottom: 10px; }
+.form-error { font-size: 0.85rem; font-weight: 600; color: #c0262d; }
+
+/* ---------- My account ---------- */
+.acct-wrap { padding-top: 28px; padding-bottom: 56px; display: flex; flex-direction: column; gap: 18px; }
+.acct-head { display: flex; align-items: center; gap: 12px; }
+.acct-head h1, .mg-head h1, .acct-empty h1 { font-size: 1.5rem; font-weight: 800; color: var(--navy); }
+.acct-wrap form { display: flex; flex-direction: column; gap: 12px; }
+.acct-wrap form h2 { display: flex; align-items: center; gap: 8px; font-size: 1.05rem; }
+.acct-wrap form .btn { align-self: flex-start; }
+.acct-eye { align-self: flex-start; display: flex; color: var(--muted); }
+.acct-empty { display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; padding: 40px 20px; }
+
+/* ---------- Management ---------- */
+.mg-wrap { padding-top: 28px; padding-bottom: 56px; display: flex; flex-direction: column; gap: 14px; }
+.mg-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+.mg-tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
+.mg-tabs button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: #fff;
+  color: var(--muted);
+  font-size: 0.84rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.mg-tabs button.active { background: var(--navy); border-color: var(--navy); color: #fff; }
+.mg-filters { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; padding: 14px; }
+.mg-filters .field { flex: 1 1 160px; max-width: 280px; }
+.mg-note { text-align: center; }
+.mg-table-wrap { padding: 0; overflow-x: auto; }
+.mg-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+.mg-table th, .mg-table td { padding: 10px 12px; text-align: left; vertical-align: middle; border-bottom: 1px solid var(--border); }
+.mg-table th { font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); white-space: nowrap; }
+.mg-table tbody tr:last-child td { border-bottom: none; }
+.mg-table tbody tr:hover { background: var(--bg); }
+.mg-table small { display: block; color: var(--muted); font-size: 0.76rem; }
+.mg-table .mg-actions { white-space: nowrap; text-align: right; }
+.mg-table .mg-actions .btn { margin-left: 6px; }
+.mg-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 8px; }
+.mg-pager { display: flex; align-items: center; justify-content: flex-end; gap: 10px; font-size: 0.84rem; color: var(--muted); }
+
+.modal-box.mg-modal { max-width: 640px; max-height: 90vh; overflow-y: auto; }
+.modal-box.mg-modal--small { max-width: 440px; display: flex; flex-direction: column; gap: 12px; }
+.mg-modal h3 { font-size: 1.1rem; font-weight: 800; }
+.mg-modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.mg-x { width: 32px; height: 32px; border-radius: 50%; background: var(--bg); color: var(--muted); display: flex; align-items: center; justify-content: center; }
+.mg-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin-bottom: 12px; }
+.mg-modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 6px; }

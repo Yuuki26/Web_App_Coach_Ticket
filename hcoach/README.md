@@ -1,54 +1,61 @@
-# H Coach Vietnam – Cấu trúc Multi-Page (Mỗi trang 1 file HTML)
+# H Coach – frontend
 
-Mở `index.html` bằng trình duyệt hoặc chạy qua **Live Server** (cổng `5500`) trong VS Code.
-Mỗi màn hình là 1 file `.html` độc lập; khi chuyển trang trình duyệt sẽ **reload sang file HTML mới** và dữ liệu đặt vé được đồng bộ tự động qua `localStorage` + URL query params.
+The website for booking intercity coach and limousine tickets to all 34 provinces and cities of Vietnam.
+Plain HTML, CSS and JavaScript: no build step.
 
-```
-hcoach/
-├── index.html                    Trang chủ (Home, tìm chuyến, tuyến phổ biến, deals)
-├── search.html                   Trang kết quả tìm kiếm chuyến xe (bộ lọc, sắp xếp)
-├── seats.html                    Trang chọn ghế (sơ đồ tầng dưới / tầng trên)
-├── passenger.html                Trang nhập thông tin hành khách & mã giảm giá
-├── payment.html                  Trang thanh toán (Card, MoMo/ZaloPay, VietQR...)
-├── confirmation.html             Trang xác nhận đặt vé & mã QR e-ticket
-├── trips.html                    Trang quản lý chuyến đi (My Trips)
-├── css/
-│   ├── 01-base.css               Biến màu (design tokens), reset
-│   ├── 02-components.css         Layout chung, nút, badge, ô nhập liệu
-│   ├── 03-header.css             Header & menu
-│   ├── 04-hero-search.css        Banner trang chủ, thẻ tìm kiếm, dropdown chọn tỉnh
-│   ├── 05-home-sections.css      Các khối trang chủ: tuyến phổ biến, deals, đánh giá, footer
-│   ├── 06-search-results.css     Màn hình kết quả tìm kiếm
-│   ├── 07-seat-map.css           Thanh bước (stepper) & sơ đồ ghế
-│   └── 08-payment-modals.css     Thanh toán, vé xác nhận, modal, toast, tiện ích
-└── js/
-    ├── data/
-    │   ├── 01-provinces-stations.js    63 tỉnh, bến xe, hàm định dạng
-    │   └── 02-routes-promos-reviews.js Tuyến phổ biến, mã giảm giá, deal, đánh giá
-    ├── core/
-    │   ├── 03-state.js                 Quản lý state + lưu/đọc localStorage giữa các trang
-    │   ├── 04-icons-illustrations.js   Icon SVG, hình xe, ảnh địa danh, mã QR
-    │   ├── 05-toast-clipboard.js       Thông báo toast & copy
-    │   └── 06-trip-seat-generator.js   Sinh chuyến xe & sơ đồ ghế giả lập
-    ├── components/
-    │   ├── 07-header-stepper-auth.js   Header (link <a href>), stepper, modal đăng nhập
-    │   └── 08-city-picker.js           Dropdown chọn tỉnh/thành (chỉ nạp ở index.html)
-    ├── screens/
-    │   ├── 09-home.js                  Giao diện index.html
-    │   ├── 10-search-results.js        Giao diện search.html
-    │   ├── 11-seat-selection.js        Giao diện seats.html
-    │   ├── 12-passenger-details.js     Giao diện passenger.html
-    │   ├── 13-payment.js               Giao diện payment.html
-    │   ├── 14-confirmation.js          Giao diện confirmation.html
-    │   └── 15-my-trips.js              Giao diện trips.html
-    ├── 16-actions.js                   Xử lý sự kiện & chuyển trang (reload sang file .html mới)
-    └── 17-main.js                      Khởi động đúng trang hiện tại & kiểm tra dữ liệu đầu vào
+## Run
+
+Search, login and booking need the backend, so start [`bus-ticket-booking`](../bus-ticket-booking/README.md)
+first (port 8081). Then, in this folder:
+
+```powershell
+npx.cmd serve . -l 3000
 ```
 
-## Luồng chuyển trang (Multi-Page Reload)
-1. `index.html` → bấm **Search Trips** hoặc chọn tuyến phổ biến → reload sang `search.html?from=...&to=...&date=...&passengers=...`
-2. `search.html` → bấm **Select Seats** → reload sang `seats.html`
-3. `seats.html` → chọn đủ ghế & bấm **Continue** → reload sang `passenger.html`
-4. `passenger.html` → điền thông tin & bấm **Continue to payment** → reload sang `payment.html`
-5. `payment.html` → bấm **Pay securely** → reload sang `confirmation.html`
-6. `confirmation.html` hoặc menu **My Trips** → reload sang `trips.html`
+Open http://localhost:3000. Node.js is required (use `npx` on macOS or Linux).
+
+- Do not open `index.html` as a file; the browser would block the calls to the backend.
+- VS Code Live Server (port 5500) also works for browsing and booking. For email verification links
+  use port 3000 and set `APP_PUBLIC_URL=http://localhost:3000` in the backend's `.env`.
+- The page calls `http://<same host>:8081/api/v1`. To use another address, set `window.HCOACH_API_BASE`
+  before `js/core/03b-api.js` loads, and add this site's address to the backend's `CORS_ORIGINS`.
+
+## Sample accounts
+
+| Role | Email | Password | Extra menu |
+|---|---|---|---|
+| Admin | `admin@test.com` | `Admin123!` | **Manage**, including users and the audit log |
+| Manager | `manager@test.com` | `Manager123!` | **Manage** |
+| Customer | `customer@test.com` | `Customer123!` | My Trips and My account |
+| Driver | `driver@test.com` | `Driver123!` | Same as a customer |
+
+Find a sample booking with code `HC-48213` and email `sam@example.com`.
+
+## Features
+
+- Search by departure, destination and date
+- Seat map with booked seats
+- Passenger details and simulated payment (no money is taken)
+- E-ticket with a scannable QR code; **Download** opens the print window, where you can save a PDF
+- My Trips: view and cancel bookings
+- My account: change name, phone and password
+- Manage (manager and admin): trips, bookings, operators, coaches, routes, promo codes
+- Admin only: users and audit log
+- English and Vietnamese
+
+## Folders
+
+```
+index.html        The page; loads all CSS and JavaScript
+verify-email/     Target of the link in the verification email
+css/              Styles, one file per part of the site
+js/data/          Provinces, stations, sample content, Vietnamese translations
+js/core/          State, icons, language switching, backend calls
+js/components/    Header, city picker, date picker
+js/screens/       One file per screen (home, results, seats, payment, account, manage...)
+js/16-actions.js  Event handling
+js/17-main.js     Rendering and start-up
+js/vendor/        qrcode-generator 2.0.4 (MIT, Kazuhiko Arase)
+```
+
+Scripts are plain files, not modules, so the order of the `<script>` tags in `index.html` matters.

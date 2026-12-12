@@ -1,80 +1,104 @@
 /* =========================================================================
  * 14. SCREEN 6: BOOKING CONFIRMATION
+ * Banner chúc mừng (pháo giấy) + vé kiểu boarding pass.
  * ========================================================================= */
+
+// Màu & chữ viết tắt nhà xe
+function operatorStyle(name) {
+  return { color: '#0F4C81', initials: (name || 'HC').split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase() };
+}
+
 function renderConfirmationScreen() {
   const b = state.lastBooking;
   if (!b) return '';
+  const op = operatorStyle(b.operator);
+  const confettiColors = ['#FF7A1A', '#FFB547', '#38BDF8', '#34D399', '#A78BFA', '#F472B6'];
+  const confetti = Array.from({ length: 36 }, (_, k) => `<i style="left:${(k * 29 + 7) % 100}%;background:${confettiColors[k % confettiColors.length]};--d:${((k * 0.17) % 2.4).toFixed(2)}s;--t:${(3 + (k % 5) * 0.5).toFixed(1)}s;--r:${(k * 47) % 360}deg;--w:${6 + (k % 3) * 2}px;"></i>`).join('');
 
   return `
-    <div class="container" style="padding:40px 16px 64px;display:flex;justify-content:center;">
-      <div style="width:100%;max-width:520px;">
-        <div style="text-align:center;margin-bottom:28px;">
-          <div style="width:74px;height:74px;border-radius:50%;background:var(--success);color:#fff;display:flex;align-items:center;justify-content:center;margin:0 auto 14px;box-shadow:0 10px 24px rgba(5,150,105,0.28);animation:popIn 0.3s ease;">
-            ${icon('check', 34)}
-          </div>
-          <h1 style="font-size:1.55rem;font-weight:800;">Booking confirmed!</h1>
-          <p class="text-sm text-muted mt-2">Your e-ticket has been sent to <strong>${escapeHtml(b.email)}</strong></p>
+    <div class="seat-topbar">
+      <div class="container flex items-center gap-4" style="justify-content:center;">
+        ${renderStepper(4)}
+      </div>
+    </div>
+
+    <section class="cf-hero">
+      <div class="cf-confetti" aria-hidden="true">${confetti}</div>
+      <div class="container cf-hero-inner">
+        <div class="cf-check">
+          <span class="cf-check-ring"></span>
+          <span class="cf-check-ring cf-check-ring--2"></span>
+          ${icon('check', 38)}
         </div>
+        <h1>Booking confirmed!</h1>
+        <p>Keep your booking ID. You need it with this email to find or cancel the ticket: <b>${escapeHtml(b.email)}</b></p>
+        <button type="button" class="cf-id" onclick="copyText('${b.id}'); showToast('Booking ID ${b.id} copied!', 'success')" title="Copy booking ID">
+          <small>Booking ID</small> ${b.id} ${icon('copy', 13)}
+        </button>
+      </div>
+    </section>
 
-        <div class="card" style="overflow:hidden;margin-bottom:18px;">
-          <div style="background:var(--navy);color:#fff;padding:22px 24px;">
-            <div class="flex items-center justify-between mb-4">
-              <div class="flex items-center gap-2">
-                <span class="brand-badge" style="width:28px;height:28px;font-size:0.8rem;">H</span>
-                <strong>Coach Vietnam</strong>
-              </div>
-              <span class="badge badge-green">Confirmed</span>
-            </div>
-
-            <div class="flex items-center justify-between gap-2">
-              <div style="min-width:0;">
-                <div class="text-xs" style="color:rgba(255,255,255,0.65);">From</div>
-                <div class="font-extrabold truncate">${escapeHtml(b.from)}</div>
-                <div class="text-xs truncate" style="color:rgba(255,255,255,0.75);">${escapeHtml(b.pickupStation)}</div>
-                <div class="font-bold text-orange mt-2">${b.departure}</div>
-              </div>
-              <div style="text-align:center;flex-shrink:0;">
-                <div class="text-xs" style="color:rgba(255,255,255,0.7);">${b.duration}</div>
-                <div style="color:rgba(255,255,255,0.7);margin-top:4px;">── ${icon('arrowRight', 13)}</div>
-              </div>
-              <div style="text-align:right;min-width:0;">
-                <div class="text-xs" style="color:rgba(255,255,255,0.65);">To</div>
-                <div class="font-extrabold truncate">${escapeHtml(b.to)}</div>
-                <div class="text-xs truncate" style="color:rgba(255,255,255,0.75);">${escapeHtml(b.dropStation)}</div>
-                <div class="font-bold text-orange mt-2">${b.arrival}</div>
-              </div>
-            </div>
+    <div class="container cf-wrap">
+      <article class="bpass" style="--op:${op.color};">
+        <div class="bpass-top">
+          <span class="bpass-glow" aria-hidden="true"></span>
+          <div class="bpass-brand">
+            <span class="brand-badge" style="width:30px;height:30px;font-size:0.8rem;">H</span>
+            <b>Coach Vietnam</b>
+            <span class="bpass-status"><i></i> Confirmed</span>
           </div>
-
-          <div class="ticket-tear"><div class="ticket-tear-line"></div></div>
-
-          <div class="p-6">
-            <div class="grid-2 mb-4" style="gap:14px;">
-              <div><div class="text-xs text-muted">Passenger</div><div class="font-bold text-sm">${escapeHtml(b.passengerName)}</div></div>
-              <div><div class="text-xs text-muted">Booking ID</div><div class="font-extrabold text-sm text-navy" style="font-family:monospace;">${b.id}</div></div>
-              <div><div class="text-xs text-muted">Departure Date</div><div class="font-bold text-sm">${b.date}</div></div>
-              <div><div class="text-xs text-muted">Seat${b.seats.length > 1 ? 's' : ''}</div><div class="font-bold text-sm">${b.seats.join(', ')}</div></div>
-              <div><div class="text-xs text-muted">Operator</div><div class="font-bold text-sm">${escapeHtml(b.operator)}</div></div>
-              <div><div class="text-xs text-muted">Total Paid</div><div class="font-extrabold text-sm text-orange">${formatVND(b.price)}</div></div>
+          <div class="bpass-route">
+            <div>
+              <small>From</small>
+              <b>${escapeHtml(b.from)}</b>
+              <span>${escapeHtml(b.pickupStation)}</span>
+              <em>${b.departure}</em>
             </div>
-
-            <div style="border-top:1px dashed var(--border);padding-top:18px;text-align:center;">
-              <div style="display:inline-block;padding:10px;border:1px solid var(--border);border-radius:14px;background:var(--bg);">
-                ${renderQrSvg(b.id, 112)}
-              </div>
-              <div class="text-xs text-muted mt-2">Show this QR code at boarding</div>
+            <div class="bpass-line">
+              <span class="bpass-dur">${b.duration}</span>
+              <span class="bpass-track"><i>${icon('bus', 13)}</i></span>
+            </div>
+            <div class="bpass-end">
+              <small>To</small>
+              <b>${escapeHtml(b.to)}</b>
+              <span>${escapeHtml(b.dropStation)}</span>
+              <em>${b.arrival}</em>
             </div>
           </div>
         </div>
 
-        <div class="grid-2 mb-3">
-          <button type="button" class="btn btn-outline" onclick="showToast('E-ticket ${b.id} downloaded!', 'success')">${icon('download', 15)} Download</button>
-          <button type="button" class="btn btn-outline" onclick="copyText('H Coach Ticket ${b.id}: ${b.from} -> ${b.to} (${b.date})'); showToast('Ticket details copied to clipboard!', 'success');">${icon('share', 15)} Share</button>
+        <div class="voucher-cut bpass-cut" aria-hidden="true"></div>
+
+        <div class="bpass-body">
+          <div class="bpass-info">
+            <div><span class="bpass-ic">${icon('user', 14)}</span><small>Passenger</small><b>${escapeHtml(b.passengerName)}</b></div>
+            <div><span class="bpass-ic">${icon('calendar', 14)}</span><small>Departure date</small><b>${b.date}</b></div>
+            <div><span class="bpass-ic">${icon('ticket', 14)}</span><small>Seat${b.seats.length > 1 ? 's' : ''}</small><b>${b.seats.join(', ')}</b></div>
+            <div><span class="bpass-ic" style="color:#fff;background:${op.color};">${op.initials}</span><small>Operator</small><b>${escapeHtml(b.operator)}</b></div>
+            <div><span class="bpass-ic">${icon('bus', 14)}</span><small>Bus type</small><b>${b.busType}</b></div>
+            <div><span class="bpass-ic bpass-ic--pay">${icon('wallet', 14)}</span><small>Total paid</small><b class="bpass-price">${formatVND(b.price)}</b></div>
+          </div>
+          <div class="bpass-qr">
+            <div class="pay-qr-box">${renderQrSvg(b.id, 120)}<span class="appx-qr-scan" aria-hidden="true"></span></div>
+            <p>${icon('qr', 13)} Show this QR code at boarding</p>
+          </div>
         </div>
-        <div class="grid-2">
-          <button type="button" class="btn btn-outline" onclick="navigate('home')">Back to Home</button>
-          <button type="button" class="btn btn-primary" onclick="navigate('trips')">View My Trips ${icon('arrowRight', 15)}</button>
-        </div>
+      </article>
+
+      <div class="cf-actions">
+        <button type="button" class="cf-btn" onclick="window.print()" title="Choose “Save as PDF” in the print window">${icon('download', 16)} Download</button>
+        <button type="button" class="cf-btn" onclick="copyText('H Coach Ticket ${b.id}: ${escapeHtml(b.from)} -> ${escapeHtml(b.to)} (${b.date})'); showToast('Ticket details copied to clipboard!', 'success');">${icon('share', 16)} Share</button>
+        <button type="button" class="cf-btn" onclick="navigate('home')">${icon('arrowLeft', 16)} Back to Home</button>
+        <button type="button" class="sum-go cf-go" onclick="navigate('trips')">View My Trips ${icon('arrowRight', 16)}</button>
+      </div>
+
+      <div class="cf-tips">
+        <h3>${icon('zap', 16)} Before you go</h3>
+        <ul>
+          <li>${icon('clock', 14)} <span>Arrive at the pick-up point 20–30 minutes before departure.</span></li>
+          <li>${icon('qr', 14)} <span>Have your QR e-ticket ready on your phone — no printing needed.</span></li>
+          <li>${icon('x', 14)} <span>Need to change plans? Cancel from My Trips any time before departure.</span></li>
+        </ul>
       </div>
     </div>
   `;

@@ -1,50 +1,222 @@
 /* =========================================================================
- * 16. ACTIONS & EVENT HANDLERS (MULTI-PAGE NAVIGATION)
+ * 16. ACTIONS & EVENT HANDLERS
  * ========================================================================= */
-function navigate(screen, hash = '') {
+function navigate(screen) {
+  state.screen = screen;
   state.openCityDropdown = null;
+  state.openDatePicker = null;
   state.mobileMenuOpen = false;
-  saveState();
-  const target = PAGE_FILES[screen] || 'index.html';
-  window.location.href = hash ? `${target}#${hash}` : target;
+  if (screen === 'passenger') prefillPassenger();
+  if (screen === 'account') { clearPasswords(); state.account = newAccountForm(); }
+  if (screen === 'manage') state.manage = newManageState();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  render();
+  if (screen === 'passenger' || screen === 'payment') refreshQuote();
+  if (screen === 'trips') loadMyTrips();
+  if (screen === 'account') loadAccount();
+  if (screen === 'manage') loadManage();
 }
 
-function scrollToEl(id, e) {
-  if (state.screen === 'home') {
-    if (e) e.preventDefault();
-    state.mobileMenuOpen = false;
-    const el = document.getElementById(id);
-    if (el) el.scrollIntoView({ behavior: 'smooth' });
+function prefillPassenger() {
+  const s = readSession();
+  if (!s || !s.user) return;
+  const p = state.passenger;
+  if (!p.name) p.name = s.user.fullName;
+  if (!p.email) p.email = s.user.email;
+  if (s.user.phone && p.phone.trim() === '+84') p.phone = s.user.phone;
+}
+
+// Mở trang thông tin. target có thể kèm #mục, ví dụ 'help#contact'
+function navigatePage(target) {
+  const [id, anchor] = String(target).split('#');
+  state.screen = 'page';
+  state.pageId = id;
+  state.blogPost = null;
+  state.openCityDropdown = null;
+  state.mobileMenuOpen = false;
+  render();
+  if (anchor) {
+    setTimeout(() => {
+      const el = document.getElementById(anchor);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 60);
   } else {
-    if (e) e.preventDefault();
-    navigate('home', id);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 }
 
-function openAuthModal() { state.authModalOpen = true; render(); }
-function closeAuthModal() { state.authModalOpen = false; render(); }
+function openBlogPost(id) {
+  state.screen = 'page';
+  state.pageId = 'blog';
+  state.blogPost = id;
+  render();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
 
-function submitAuth(e) {
-  e.preventDefault();
-  const name = (state.authTab === 'signup' && state.authForm.name.trim())
-    ? state.authForm.name.trim()
-    : (state.authForm.email.split('@')[0] || 'Traveler');
-  state.authUser = { name, email: state.authForm.email };
-  state.authModalOpen = false;
-  saveState();
-  showToast(state.authTab === 'signup' ? 'Account created! Welcome to H Coach Vietnam.' : 'Welcome back!', 'success');
+function setBlogCat(cat) {
+  state.blogCat = cat;
   render();
 }
 
-function logoutUser() {
-  state.authUser = null;
-  saveState();
-  showToast('Signed out successfully.', 'info');
+// Lọc câu hỏi ở Help center ngay trên trang (không render lại để ô tìm kiếm không mất con trỏ)
+function filterFaq(value) {
+  state.faqQuery = value;
+  const q = value.trim().toLowerCase();
+  let shown = 0;
+  document.querySelectorAll('.faq-item').forEach(el => {
+    const match = !q || el.dataset.search.includes(q);
+    el.hidden = !match;
+    if (match) { shown++; if (q) el.open = true; }
+  });
+  document.querySelectorAll('.faq-group').forEach(g => {
+    g.hidden = !g.querySelector('.faq-item:not([hidden])');
+  });
+  const empty = document.querySelector('.faq-empty');
+  if (empty) empty.hidden = shown > 0;
+}
+
+function subscribeNewsletter(e) {
+  e.preventDefault();
+  const input = e.target.querySelector('input');
+  showToast('Thanks for subscribing! Watch your inbox for travel news.', 'success');
+  if (input) input.value = '';
+}
+
+function applyJob(title) {
+  showToast(`Thanks for your interest in "${title}"! Applications open soon.`, 'success');
+}
+
+function scrollToEl(id) {
+  if (state.screen !== 'home') {
+    state.screen = 'home';
+    render();
+    setTimeout(() => {
+      const el = document.getElementById(id);
+      if (el) el.scrollIntoView({ behavior: 'smooth' });
+    }, 60);
+  } else {
+    const el = document.getElementById(id);
+    if (el) el.scrollIntoView({ behavior: 'smooth' });
+  }
+}
+
+function resetAuthMessages() {
+  state.authError = '';
+  state.authSentTo = '';
+  state.authNeedsVerify = false;
+}
+
+function clearPasswords() {
+  state.authForm.password = '';
+  state.authForm.confirm = '';
+  state.authShowPassword = false;
+}
+
+function openAuthModal() { resetAuthMessages(); state.authModalOpen = true; render(); }
+function closeAuthModal() { state.authModalOpen = false; clearPasswords(); render(); }
+function switchAuthTab(tab) {
+  resetAuthMessages();
+  state.authForm.confirm = '';
+  state.authShowPassword = false;
+  state.authTab = tab;
   render();
+}
+
+// Đổi trực tiếp trên trang (không render lại) để con trỏ và chữ đang gõ giữ nguyên.
+function togglePassword() {
+  const show = !state.authShowPassword;
+  state.authShowPassword = show;
+  document.querySelectorAll('.auth-password').forEach(el => { el.type = show ? 'text' : 'password'; });
+  document.querySelectorAll('.auth-eye').forEach(el => {
+    el.innerHTML = icon(show ? 'eyeOff' : 'eye', 17);
+    el.setAttribute('aria-pressed', show);
+    el.setAttribute('aria-label', tr(show ? 'Hide password' : 'Show password'));
+  });
+}
+
+async function submitAuth(e) {
+  e.preventDefault();
+  if (state.authBusy) return;
+  const isSignup = state.authTab === 'signup';
+  const { name, email, phone, password, confirm } = state.authForm;
+  resetAuthMessages();
+  if (isSignup && password !== confirm) {
+    state.authError = 'Passwords do not match.';
+    render();
+    return;
+  }
+  state.authBusy = true;
+  render();
+
+  try {
+    if (isSignup) {
+      await request('/auth/register', {
+        method: 'POST',
+        body: { email: email.trim(), password, fullName: name.trim(), phone: phone.trim() || null }
+      });
+      state.authSentTo = email.trim();
+      clearPasswords();
+    } else {
+      const auth = await request('/auth/login', { method: 'POST', body: { email: email.trim(), password } });
+      saveSession(auth);
+      clearPasswords();
+      state.authModalOpen = false;
+      showToast('Welcome back!', 'success');
+      if (state.screen === 'trips') loadMyTrips();
+      if (state.screen === 'account' || state.screen === 'manage') navigate(state.screen);
+    }
+  } catch (err) {
+    state.authError = errorText(err);
+    state.authNeedsVerify = err.code === 'EMAIL_NOT_VERIFIED';
+  }
+  state.authBusy = false;
+  render();
+}
+
+async function resendVerification() {
+  const email = (state.authSentTo || state.authForm.email).trim();
+  try {
+    await request('/auth/resend-verification', { method: 'POST', body: { email } });
+    showToast('A new verification link has been sent.', 'success');
+  } catch (err) {
+    showToast(err.message, 'error');
+  }
+}
+
+// Mở từ link xác minh trong email: ...?token=xxxx
+async function verifyEmailFromLink() {
+  const params = new URLSearchParams(location.search);
+  const token = params.get('token');
+  if (!token) return;
+  history.replaceState(null, '', location.pathname); // không để token lại trên thanh địa chỉ
+  try {
+    await request('/auth/verify-email', { method: 'POST', body: { token } });
+    showToast('Email verified. You can now log in.', 'success');
+    state.authTab = 'login';
+    openAuthModal();
+  } catch (err) {
+    showToast(err.message, 'error');
+  }
+}
+
+async function logoutUser() {
+  const s = readSession();
+  clearSession();
+  state.passenger = { name: '', email: '', phone: '+84 ', promo: '' };
+  state.appliedPromo = null;
+  showToast('Signed out successfully.', 'info');
+  if (state.screen === 'account' || state.screen === 'manage') state.screen = 'home';
+  render();
+  if (state.screen === 'trips') loadMyTrips();
+  if (!s) return;
+  try {
+    await request('/auth/logout', { method: 'POST', body: { refreshToken: s.refreshToken } });
+  } catch (err) { /* phiên đã xóa ở máy này; token trên server sẽ tự hết hạn */ }
 }
 
 function toggleCityDropdown(field, e) {
   if (e) e.stopPropagation();
+  state.openDatePicker = null;
   state.openCityDropdown = state.openCityDropdown === field ? null : field;
   state.citySearchText = '';
   render();
@@ -64,9 +236,10 @@ function filterCityDropdown(field, val) {
 
 function selectCity(field, city) {
   state.query[field] = city;
+  const reachable = destinationsFrom(state.query.from);
+  if (field === 'from' && !reachable.includes(state.query.to)) state.query.to = reachable[0] || '';
   state.openCityDropdown = null;
   state.citySearchText = '';
-  saveState();
   render();
 }
 
@@ -74,18 +247,15 @@ function swapCities() {
   const tmp = state.query.from;
   state.query.from = state.query.to;
   state.query.to = tmp;
-  saveState();
   render();
 }
 
 function changePassengers(delta) {
-  state.query.passengers = Math.max(1, Math.min(9, state.query.passengers + delta));
-  saveState();
+  state.query.passengers = Math.max(1, Math.min(MAX_SEATS_PER_BOOKING, state.query.passengers + delta));
   render();
 }
 
-function executeSearch(e) {
-  if (e) e.preventDefault();
+function executeSearch() {
   if (!state.query.from || !state.query.to) {
     showToast('Please select both origin and destination.', 'error');
     return;
@@ -94,24 +264,16 @@ function executeSearch(e) {
     showToast('Please select a departure date.', 'error');
     return;
   }
-  state.trips = generateTrips(state.query.from, state.query.to);
+  if (!destinationsFrom(state.query.from).includes(state.query.to)) {
+    showToast('We do not run this route yet.', 'error');
+    return;
+  }
   state.filterBusTypes = [];
-  state.filterAmenities = [];
   state.filterMaxPrice = 800000;
   state.expandedTripIds.clear();
-  state.openCityDropdown = null;
-  state.mobileMenuOpen = false;
-
-  saveState();
-  queueToast(`Searching ${state.query.from} → ${state.query.to}…`, 'success');
-
-  const params = new URLSearchParams({
-    from: state.query.from,
-    to: state.query.to,
-    date: state.query.date,
-    passengers: String(state.query.passengers)
-  });
-  window.location.href = `search.html?${params.toString()}`;
+  navigate('search');
+  showToast(`Searching ${state.query.from} → ${state.query.to}…`, 'success');
+  loadTrips();
 }
 
 function searchPopularRoute(from, to) {
@@ -130,23 +292,12 @@ function toggleBusType(bt) {
   state.filterBusTypes = state.filterBusTypes.includes(bt)
     ? state.filterBusTypes.filter(x => x !== bt)
     : [...state.filterBusTypes, bt];
-  saveState();
-  render();
-}
-
-function toggleAmenity(k) {
-  state.filterAmenities = state.filterAmenities.includes(k)
-    ? state.filterAmenities.filter(x => x !== k)
-    : [...state.filterAmenities, k];
-  saveState();
   render();
 }
 
 function resetFilters() {
   state.filterBusTypes = [];
-  state.filterAmenities = [];
   state.filterMaxPrice = 800000;
-  saveState();
   render();
 }
 
@@ -160,92 +311,146 @@ function selectTrip(id) {
   const t = state.trips.find(x => x.id === id);
   if (!t) return;
   state.selectedTrip = t;
-  state.activeDeck = 'lower';
+  state.seatMap = null;
   state.selectedSeats = [];
+  state.quote = null;
   navigate('seats');
+  loadSeatMap();
 }
 
+// Số ghế tối đa cho một lần đặt (bằng giới hạn của backend).
+const MAX_SEATS_PER_BOOKING = 6;
+
 function toggleSeat(code) {
-  const pax = state.query.passengers;
   if (state.selectedSeats.includes(code)) {
     state.selectedSeats = state.selectedSeats.filter(x => x !== code);
-  } else if (state.selectedSeats.length < pax) {
+  } else if (state.selectedSeats.length < MAX_SEATS_PER_BOOKING) {
     state.selectedSeats = [...state.selectedSeats, code];
   } else {
-    showToast(`You can select up to ${pax} seat${pax > 1 ? 's' : ''}.`, 'info');
+    showToast(`You can select up to ${MAX_SEATS_PER_BOOKING} seats per booking.`, 'info');
+    return;
   }
-  saveState();
+  // Số hành khách luôn bằng số ghế đã chọn -> tổng tiền ở các bước sau tự cộng dồn theo số ghế.
+  state.query.passengers = Math.max(1, state.selectedSeats.length);
   render();
 }
 
-function applyPromo() {
+async function applyPromo() {
   const code = (state.passenger.promo || '').trim().toUpperCase();
-  if (PROMO_CODES[code]) {
-    state.appliedPromo = code;
-    saveState();
-    showToast(`Promo ${code} applied — ${PROMO_CODES[code].label}!`, 'success');
+  if (!code) return;
+  try {
+    const data = await requestQuote(code);
+    if (!data.promoApplied) {
+      showToast(data.promoMessage, 'error');
+      return;
+    }
+    state.appliedPromo = data.promoCode;
+    state.quote = { key: quoteKey(), data };
+    showToast(`Promo ${data.promoCode} applied!`, 'success');
     render();
-  } else {
-    showToast('Invalid promo code. Try FIRSTRIDE, WEEKEND15, or DALAT50K.', 'error');
+  } catch (e) {
+    showToast(e.message, 'error');
   }
 }
 
 function removePromo() {
   state.appliedPromo = null;
   state.passenger.promo = '';
-  saveState();
   showToast('Promo code removed.', 'info');
   render();
+  refreshQuote();
 }
 
-function processPayment() {
+// Thanh toán mô phỏng: chỉ kiểm tra định dạng thẻ, thông tin thẻ không được gửi đi đâu.
+function cardProblem() {
+  const c = state.cardForm;
+  if (!c.name.trim()) return 'Please enter the cardholder name.';
+  if (c.number.replace(/\D/g, '').length !== 16) return 'Please enter a 16-digit card number.';
+  const m = c.expiry.match(/^(\d{2}) \/ (\d{2})$/);
+  if (!m || +m[1] < 1 || +m[1] > 12 || new Date(2000 + +m[2], +m[1], 1) <= new Date()) return 'Please enter a valid expiry date.';
+  if (c.cvv.length < 3) return 'Please enter the CVV.';
+  return '';
+}
+
+async function processPayment() {
+  if (state.isProcessingPayment) return;
   if (!state.agreedTerms) {
     showToast('Please agree to the Terms of Service.', 'error');
+    return;
+  }
+  const problem = state.paymentMethod === 'card' ? cardProblem() : '';
+  if (problem) {
+    showToast(problem, 'error');
     return;
   }
   state.isProcessingPayment = true;
   render();
 
-  setTimeout(() => {
-    const { total } = calcTotals();
-    const id = 'HC-VN-' + Math.floor(10000 + Math.random() * 90000);
-    const t = state.selectedTrip;
-    const booking = {
-      id,
-      status: 'upcoming',
-      operator: t.operator,
-      from: state.query.from,
-      to: state.query.to,
-      pickupStation: t.pickupStation,
-      dropStation: t.dropStation,
-      date: formatDateEN(state.query.date),
-      departure: t.departureTime,
-      arrival: t.arrivalTime,
-      duration: t.duration,
-      seats: [...state.selectedSeats],
-      price: total,
-      busType: t.busType,
-      passengerName: state.passenger.name.trim() || 'H Coach Traveler',
-      email: state.passenger.email.trim() || 'traveler@hcoach.vn'
-    };
-
-    state.lastBooking = booking;
-    state.myTrips = [booking, ...state.myTrips];
-    state.isProcessingPayment = false;
+  try {
+    const send = readSession() ? authRequest : request; // đăng nhập thì vé gắn vào tài khoản
+    const booking = await send('/bookings', {
+      method: 'POST',
+      body: {
+        tripId: Number(state.selectedTrip.id),
+        passengerName: state.passenger.name.trim(),
+        email: state.passenger.email.trim(),
+        phone: state.passenger.phone.trim().slice(0, 30),
+        seats: state.selectedSeats,
+        promoCode: state.appliedPromo,
+        paymentMethod: PAYMENT_METHODS[state.paymentMethod]
+      }
+    });
+    if (!readSession()) rememberBooking(booking.bookingCode, booking.email);
+    state.lastBooking = toUiBooking(booking);
+    state.selectedSeats = [];
+    state.appliedPromo = null;
+    state.passenger.promo = '';
+    state.quote = null;
+    state.cardForm = { name: '', number: '', expiry: '', cvv: '' };
     state.agreedTerms = false;
+    state.isProcessingPayment = false;
     state.tripsTab = 'upcoming';
-
-    saveState();
-    queueToast(`Payment successful! Booking ID ${id}`, 'success');
+    showToast(`Payment successful! Booking ID ${booking.bookingCode}`, 'success');
     navigate('confirmation');
-  }, 1200);
+  } catch (e) {
+    state.isProcessingPayment = false;
+    showToast(e.message, 'error');
+    if (e.code === 'SEAT_TAKEN') {
+      navigate('seats');
+      loadSeatMap();
+    } else if (e.code === 'TRIP_DEPARTED' || e.code === 'TRIP_CANCELLED') {
+      navigate('search');
+      loadTrips();
+    } else {
+      render();
+    }
+  }
 }
 
-function confirmCancelTrip() {
-  const id = state.cancelModalTripId;
-  state.myTrips = state.myTrips.map(t => t.id === id ? { ...t, status: 'cancelled' } : t);
+async function confirmCancelTrip() {
+  const trip = state.myTrips.find(t => t.id === state.cancelModalTripId);
   state.cancelModalTripId = null;
-  saveState();
-  showToast(`Booking ${id} cancelled. Refund in 3–5 business days.`, 'success');
   render();
+  if (!trip) return;
+  try {
+    await request('/bookings/cancel', { method: 'POST', body: { bookingCode: trip.id, email: trip.email } });
+    showToast(`Booking ${trip.id} cancelled.`, 'success');
+  } catch (e) {
+    showToast(e.message, 'error');
+  }
+  loadMyTrips();
+}
+
+async function findBooking(e) {
+  e.preventDefault();
+  try {
+    const b = await lookupBooking(state.findForm.code.trim(), state.findForm.email.trim());
+    rememberBooking(b.bookingCode, b.email);
+    state.findForm = { code: '', email: '' };
+    state.tripsTab = b.status.toLowerCase();
+    showToast(`Booking ${b.bookingCode} found.`, 'success');
+    loadMyTrips();
+  } catch (err) {
+    showToast(err.message, 'error');
+  }
 }

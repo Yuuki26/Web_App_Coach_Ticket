@@ -22,6 +22,8 @@ function icon(name, size = 16) {
     sliders: '<line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/><line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/><line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/><line x1="14" x2="14" y1="2" y2="6"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="16" x2="16" y1="18" y2="22"/>',
     globe: '<circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/>',
     headphones: '<path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"/>',
+    eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/>',
+    eyeOff: '<path d="M9.9 5.2A9.8 9.8 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3 3.9"/><path d="M6.6 6.6A17 17 0 0 0 2 12s3.5 7 10 7a9.7 9.7 0 0 0 5.4-1.6"/><path d="M14.1 14.1a3 3 0 0 1-4.2-4.2"/><path d="m2 2 20 20"/>',
     lock: '<rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
     mail: '<rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>',
     mapPin: '<path d="M20 10c0 5-5.5 10.2-7.4 11.8a1 1 0 0 1-1.2 0C9.5 20.2 4 15 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/>',
@@ -43,6 +45,7 @@ function icon(name, size = 16) {
     x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
     zap: '<path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/>',
     wallet: '<path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>',
+    logout: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/>',
     copy: '<rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>'
   };
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${paths[name] || ''}</svg>`;
@@ -83,7 +86,7 @@ function renderCoachIllustration() {
     }).join('');
 
     return `
-      <g>
+      <g class="coach-wheel">
         <!-- Outer tire -->
         <circle cx="${cx}" cy="${cy}" r="33" fill="#0F172A"/>
         <circle cx="${cx}" cy="${cy}" r="27" fill="#1E293B"/>
@@ -98,10 +101,95 @@ function renderCoachIllustration() {
     `;
   };
 
+  // Hiệu ứng "xe chạy vào" chỉ chạy lần đầu; các lần render() sau giữ nguyên pha animation
+  // (dùng animation-delay âm theo thời gian thực) để xe không bị giật mỗi khi bấm nút.
+  const playIntro = !window.__coachIntroDone;
+  window.__coachIntroDone = true;
+  const phase = (-(performance.now() / 1000)).toFixed(3) + 's';
+
   const bodyPath = 'M 64 82 L 494 82 C 516 82 531 94 538 118 L 552 174 C 556 188 557 204 555 224 C 554 236 546 244 534 244 L 62 244 C 52 244 46 237 46 226 L 46 102 C 46 90 54 82 64 82 Z';
 
   return `
-    <svg viewBox="0 0 600 320" fill="none" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;overflow:visible;" aria-label="H Coach Vietnam luxury intercity bus illustration">
+    <svg viewBox="0 0 600 320" fill="none" xmlns="http://www.w3.org/2000/svg" class="coach-svg${playIntro ? ' coach-intro' : ''}" style="width:100%;height:auto;overflow:visible;--coach-t:${phase};" aria-label="H Coach Vietnam luxury intercity bus illustration">
+      <style>
+        /* ---------- Hiệu ứng xe chạy (banner trang chủ) ----------
+         * --coach-t: delay âm do JS gán để các vòng lặp không bị giật khi render() vẽ lại trang.
+         */
+        .coach-svg .coach-wheel {
+          transform-box: fill-box;
+          transform-origin: center;
+          animation: coachWheelSpin 0.7s linear infinite;
+          animation-delay: var(--coach-t, 0s);
+        }
+
+        .coach-svg .coach-body {
+          animation: coachBounce 0.55s ease-in-out infinite;
+          animation-delay: var(--coach-t, 0s);
+        }
+
+        .coach-svg .coach-shadow {
+          transform-box: fill-box;
+          transform-origin: center;
+          animation: coachShadow 0.55s ease-in-out infinite;
+          animation-delay: var(--coach-t, 0s);
+        }
+
+        .coach-svg .coach-beam {
+          animation: coachBeam 1.6s ease-in-out infinite;
+          animation-delay: var(--coach-t, 0s);
+        }
+
+        .coach-svg .coach-road {
+          animation: coachRoad 0.45s linear infinite;
+          animation-delay: var(--coach-t, 0s);
+        }
+
+        .coach-svg .coach-speed line {
+          opacity: 0;
+          animation: coachSpeed 0.9s ease-out infinite;
+        }
+        .coach-svg .coach-speed line:nth-child(1) { animation-delay: 0s; }
+        .coach-svg .coach-speed line:nth-child(2) { animation-delay: 0.3s; }
+        .coach-svg .coach-speed line:nth-child(3) { animation-delay: 0.55s; }
+        .coach-svg .coach-speed line:nth-child(4) { animation-delay: 0.15s; }
+
+        /* Xe chạy từ trái vào khi mở trang lần đầu */
+        .coach-svg.coach-intro .coach-vehicle {
+          animation: coachDriveIn 1.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+
+        @keyframes coachWheelSpin { to { transform: rotate(360deg); } }
+
+        @keyframes coachBounce {
+          0%, 100% { transform: translateY(0); }
+          50%      { transform: translateY(-2.5px); }
+        }
+
+        @keyframes coachShadow {
+          0%, 100% { transform: scaleX(1);    opacity: 1; }
+          50%      { transform: scaleX(0.97); opacity: 0.85; }
+        }
+
+        @keyframes coachBeam {
+          0%, 100% { opacity: 1; }
+          50%      { opacity: 0.6; }
+        }
+
+        /* 56 = 30 + 26 (một chu kỳ stroke-dasharray) */
+        @keyframes coachRoad { to { stroke-dashoffset: 56; } }
+
+        @keyframes coachSpeed {
+          0%   { opacity: 0;    transform: translateX(14px); }
+          30%  { opacity: 0.45; }
+          100% { opacity: 0;    transform: translateX(-46px); }
+        }
+
+        @keyframes coachDriveIn {
+          0%   { opacity: 0; transform: translateX(-380px); }
+          60%  { opacity: 1; }
+          100% { opacity: 1; transform: translateX(0); }
+        }
+      </style>
       <defs>
         <linearGradient id="coach-body-grad" x1="0" y1="80" x2="0" y2="245" gradientUnits="userSpaceOnUse">
           <stop offset="0%" stop-color="#FFFFFF"/>
@@ -122,17 +210,39 @@ function renderCoachIllustration() {
           <stop offset="80%" stop-color="#FF8C38"/>
           <stop offset="100%" stop-color="#F97316"/>
         </linearGradient>
+        <linearGradient id="coach-road-grad" x1="-40" y1="0" x2="640" y2="0" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0"/>
+          <stop offset="25%" stop-color="#FFFFFF" stop-opacity="0.28"/>
+          <stop offset="75%" stop-color="#FFFFFF" stop-opacity="0.28"/>
+          <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+        </linearGradient>
         <clipPath id="coach-body-clip">
           <path d="${bodyPath}"/>
         </clipPath>
       </defs>
 
-      <!-- Soft Ground Shadow (entire wheels & shadow well inside 320px height) -->
-      <ellipse cx="302" cy="280" rx="248" ry="12" fill="rgba(4, 18, 36, 0.36)"/>
-      <ellipse cx="302" cy="279" rx="210" ry="6" fill="rgba(4, 18, 36, 0.22)"/>
+      <!-- Vạch kẻ đường chạy lùi về sau (tạo cảm giác xe đang chạy) -->
+      <line class="coach-road" x1="-40" y1="300" x2="640" y2="300" stroke="url(#coach-road-grad)" stroke-width="4" stroke-linecap="round" stroke-dasharray="30 26"/>
 
+      <g class="coach-vehicle">
+      <!-- Vệt gió phía sau xe -->
+      <g class="coach-speed" stroke="#FFFFFF" stroke-linecap="round">
+        <line x1="-10" y1="118" x2="34" y2="118" stroke-width="3"/>
+        <line x1="-34" y1="152" x2="30" y2="152" stroke-width="2.4"/>
+        <line x1="-4" y1="186" x2="36" y2="186" stroke-width="3"/>
+        <line x1="-26" y1="222" x2="30" y2="222" stroke-width="2.2"/>
+      </g>
+
+      <!-- Soft Ground Shadow (entire wheels & shadow well inside 320px height) -->
+      <g class="coach-shadow">
+        <ellipse cx="302" cy="280" rx="248" ry="12" fill="rgba(4, 18, 36, 0.36)"/>
+        <ellipse cx="302" cy="279" rx="210" ry="6" fill="rgba(4, 18, 36, 0.22)"/>
+      </g>
+
+      <!-- Thân xe: nhún nhẹ lên xuống như đang chạy trên đường -->
+      <g class="coach-body">
       <!-- Soft LED Headlight Glow Cone -->
-      <polygon points="548,205 596,194 596,238 548,223" fill="url(#coach-beam)"/>
+      <polygon class="coach-beam" points="548,205 596,194 596,238 548,223" fill="url(#coach-beam)"/>
 
       <!-- Rooftop Aerodynamic AC Unit -->
       <path d="M 192 82 L 204 66 C 208 62 214 61 222 61 L 348 61 C 362 61 374 68 384 82 Z" fill="#E2E8F0"/>
@@ -230,10 +340,12 @@ function renderCoachIllustration() {
       <!-- Wheel Arches (Recessed Dark Wells) -->
       <path d="M 110 245 A 40 40 0 0 1 190 245 Z" fill="#06192E"/>
       <path d="M 392 245 A 40 40 0 0 1 472 245 Z" fill="#06192E"/>
+      </g>
 
-      <!-- Detailed Multi-Spoke Alloy Wheels -->
+      <!-- Detailed Multi-Spoke Alloy Wheels (quay tròn) -->
       ${renderAlloyWheel(150, 245)}
       ${renderAlloyWheel(432, 245)}
+      </g>
     </svg>
   `;
 }
@@ -272,6 +384,8 @@ function renderDestinationSvg(slug) {
         <path d="M0 315 Q200 286 390 322 T600 308 L600 400 L0 400 Z" fill="#52B788"/>
         <path d="M0 348 Q210 322 410 356 T600 344 L600 400 L0 400 Z" fill="#1B4332"/>
       </svg>`;
+    case 'vungtau':
+    case 'phanthiet':
     case 'nhatrang':
       return `<svg viewBox="0 0 600 400" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
         <defs>
@@ -342,28 +456,23 @@ function renderDestinationSvg(slug) {
   }
 }
 
-// Crisp deterministic QR Code SVG
+// Mã QR thật (thư viện js/vendor/qrcode.js): quét ra đúng mã đặt vé
 function renderQrSvg(code, size = 112) {
-  let cells = '';
-  const seed = (code || 'HC-VN-00000').split('').reduce((a, c) => a + c.charCodeAt(0), 0);
-  for (let r = 0; r < 11; r++) {
-    for (let c = 0; c < 11; c++) {
-      const inCorner = (r < 3 && c < 3) || (r < 3 && c > 7) || (r > 7 && c < 3);
-      if (inCorner) continue;
-      if (((r * 13 + c * 7 + seed) % 3) === 0 || ((r + c + seed) % 5) === 0) {
-        cells += `<rect x="${12 + c * 8}" y="${12 + r * 8}" width="6.5" height="6.5" rx="1" fill="#0F4C81"/>`;
-      }
+  const qr = qrcode(0, 'M');
+  qr.addData(String(code || ''));
+  qr.make();
+  const count = qr.getModuleCount();
+  const quiet = 3; // viền trắng để máy quét đọc được
+  let path = '';
+  for (let r = 0; r < count; r++) {
+    for (let c = 0; c < count; c++) {
+      if (qr.isDark(r, c)) path += `M${c + quiet} ${r + quiet}h1v1h-1z`;
     }
   }
+  const box = count + quiet * 2;
   return `
-    <svg width="${size}" height="${size}" viewBox="0 0 112 112" xmlns="http://www.w3.org/2000/svg" style="background:#fff;border-radius:10px;">
-      <rect x="10" y="10" width="24" height="24" rx="4" fill="none" stroke="#0F4C81" stroke-width="4"/>
-      <rect x="17" y="17" width="10" height="10" rx="2" fill="#0F4C81"/>
-      <rect x="78" y="10" width="24" height="24" rx="4" fill="none" stroke="#0F4C81" stroke-width="4"/>
-      <rect x="85" y="17" width="10" height="10" rx="2" fill="#0F4C81"/>
-      <rect x="10" y="78" width="24" height="24" rx="4" fill="none" stroke="#0F4C81" stroke-width="4"/>
-      <rect x="17" y="85" width="10" height="10" rx="2" fill="#0F4C81"/>
-      ${cells}
+    <svg width="${size}" height="${size}" viewBox="0 0 ${box} ${box}" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges" role="img" aria-label="QR code ${escapeHtml(String(code || ''))}" style="background:#fff;border-radius:10px;">
+      <path d="${path}" fill="#0F4C81"/>
     </svg>
   `;
 }

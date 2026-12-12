@@ -1,76 +1,104 @@
-# H Coach – coach ticket booking
+# H Coach – backend
 
-Spring Boot 4.1 · Java 17+ · Spring Web MVC · Spring Data JPA · Spring Security (JWT) · MySQL · Bean Validation · springdoc OpenAPI.
-The web page (plain HTML, CSS and JavaScript) is served by the same app.
+Spring Boot 4.1 · Java 17+ · Spring Web MVC · Spring Data JPA · Spring Security (JWT) · MySQL ·
+Bean Validation · springdoc OpenAPI.
+
+A REST API on port **8081**. The website that uses it is in [`../hcoach`](../hcoach/README.md).
 
 ## Run
 
-The app stores its data in **MySQL**. You need MySQL Server running on `localhost:3306`.
+You need MySQL 8 running on `localhost:3306`. In this folder:
 
-1. Tell the app your MySQL login (once per terminal window; the user defaults to `root`):
+```powershell
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }   # first time only, then edit .env
+.\mvnw.cmd spring-boot:run
+```
 
-   ```bash
-   set DB_PASSWORD=your-mysql-password
-   ```
+On macOS or Linux use `cp` and `./mvnw`. Run the command from this folder, or `.env` is not read.
 
-2. Start it:
+The `hcoach` database and its tables are created on the first start. API documentation is at
+http://localhost:8081/swagger-ui.html (click **Authorize** and paste an access token).
 
-   ```bash
-   mvnw.cmd spring-boot:run
-   ```
+Port 8081 is used because 8080 is often taken; change `server.port` in `application.properties` if needed.
+The app also serves a small, older booking page at http://localhost:8081; use `../hcoach` instead.
 
-3. Open http://localhost:8081. (Port 8081 because another Tomcat already uses 8080 on this machine;
-   change `server.port` in `application.properties` if needed.)
+### Without MySQL
 
-The `hcoach` database and its tables are created automatically on first start. `config/DataSeeder.java`
-then adds sample data centred on **Ho Chi Minh City**: intercity routes between the city's bus stations
-(Bến xe Miền Đông mới, Miền Tây, An Sương) and 12 destinations (Đà Lạt, Vũng Tàu, Cần Thơ, Nha Trang,
-Phan Thiết, Châu Đốc, Rạch Giá, Buôn Ma Thuột, Tây Ninh, Bến Tre, Cà Mau, Quy Nhơn) in both directions,
-4 fictional operators with 24 coaches, 4 promo codes, and 6 trips per route per day for the next 14 days
-(`app.seed.days`). All prices are in whole **VND**. On later starts it only adds trips for days that have
-none, and it never touches riders' bookings. A sample completed booking exists for "Find my booking":
-`HC-48213` / `sam@example.com`.
+```powershell
+.\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=h2"
+```
 
-> **Upgrading from an older version?** The tables changed (coaches, promo codes, HCMC data). Drop the old
-> database once so it is rebuilt: `DROP DATABASE hcoach;` in MySQL, then start the app. (The later
-> station-position columns need no drop: they are added on start and filled in for the sample stations.)
+The database is held in memory: nothing to install, but all data is lost when the app stops.
+Its console is at http://localhost:8081/h2-console (JDBC URL `jdbc:h2:mem:busdb`, user `sa`, empty password).
 
-Settings come from environment variables, or from a `.env` file next to `pom.xml` (copy `.env.example`;
-git ignores `.env`), so no secret is stored in the code:
+### Tests
+
+```powershell
+.\mvnw.cmd test
+```
+
+Tests use the in-memory database, so they do not need MySQL.
+
+## Settings
+
+Environment variables, or a `.env` file next to `pom.xml` (copy `.env.example`; git ignores `.env`).
 
 | Variable | Default | Purpose |
 |---|---|---|
 | `DB_URL` | local `hcoach` database | JDBC URL |
 | `DB_USER` | `root` | MySQL user |
 | `DB_PASSWORD` | empty | MySQL password |
-| `JWT_SECRET` | random per start | Signs login tokens. 32+ characters. **Set it** anywhere but local dev, or everyone is logged out on restart |
-| `APP_PUBLIC_URL` | `http://localhost:8081` | Start of the email verification link |
-| `TOMTOM_API_KEY` | empty | Server-side TomTom key for live traffic (see [Live traffic](#live-traffic-tomtom-or-google-maps)) |
+| `JWT_SECRET` | random per start | Signs login tokens. 32+ characters. **Set it**, or everyone is logged out on restart |
+| `APP_PUBLIC_URL` | `http://localhost:8081` | Start of the email verification link. Set `http://localhost:3000` for `../hcoach` |
+| `MAIL_HOST` | empty | SMTP server. Empty: the verification link is written to the log (`[dev mail]`) |
+| `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD` | `587`, empty, empty | SMTP login. For Gmail use `smtp.gmail.com` and an app password |
+| `CORS_ORIGINS` | ports 3000, 5173, 5500 on localhost | Sites allowed to call the API |
+| `TOMTOM_API_KEY` | empty | Server-side TomTom key for live traffic |
 | `GOOGLE_MAPS_API_KEY` | empty | Alternative: Google key with the Routes API (used instead of TomTom when both are set) |
 | `TRAFFIC_PROVIDER` | `auto` | `auto` (whichever key is set), `tomtom`, `google`, `simulated` or `off` |
 
-API documentation: http://localhost:8081/swagger-ui.html (click **Authorize** and paste an access token).
+## Sample accounts
 
-### Test accounts
+Created on startup (`app.seed.demo-users=true`), already verified.
 
-Created on startup (`app.seed.demo-users=true`), already verified:
+| Role | Email | Password | API access |
+|---|---|---|---|
+| Admin | `admin@test.com` | `Admin123!` | `/api/v1/admin/**` and `/api/v1/manage/**` |
+| Manager | `manager@test.com` | `Manager123!` | `/api/v1/manage/**` |
+| Customer | `customer@test.com` | `Customer123!` | Own profile and bookings |
+| Driver | `driver@test.com` | `Driver123!` | Same as a customer |
 
-| Role | Email | Password |
-|---|---|---|
-| Admin | `admin@test.com` | `Admin123!` |
-| Manager | `manager@test.com` | `Manager123!` |
-| Driver | `driver@test.com` | `Driver123!` |
-| Customer | `customer@test.com` | `Customer123!` |
+Sample booking for the lookup endpoint: `HC-48213` / `sam@example.com`.
 
-### Run without MySQL
+## Sample data
 
-```bash
-mvnw.cmd spring-boot:run -Dspring-boot.run.profiles=h2
-```
+`config/DataSeeder.java` adds:
 
-This uses a database held in memory: nothing to install, but all data is lost when the app stops.
-The automated tests use this mode too (`mvnw.cmd test`). Its console is at http://localhost:8081/h2-console
-(JDBC URL `jdbc:h2:mem:busdb`, user `sa`, empty password).
+- 144 routes reaching all 34 provinces and cities, from HCMC, Hà Nội and Đà Nẵng plus some direct links,
+  each in both directions. Towns that now share a province, such as Đà Lạt and Phan Thiết, keep separate
+  routes, told apart by their stations.
+- 10 made-up operators (5 in each region) and 4 promo codes.
+- 4–7 trips per route per day for the next 14 days (`app.seed.days`), with different operators, coach
+  types, journey times and fares. A coach is never on two trips at once.
+
+Station names, distances and map positions are approximate. Prices are in whole **VND**.
+On later starts the app adds missing sample routes and trips for days that have none; it does not
+change riders' bookings.
+
+| Promo code | Discount |
+|---|---|
+| `FIRSTRIDE` | 10% |
+| `WEEKEND` | 15% on fares of 300.000 ₫ or more; valid for 60 days from when the database is first created |
+| `TET2027` | 20%, valid 20 Jan – 20 Feb 2027 |
+| `HELLOSAIGON` | Expired (to test the error) |
+
+### Upgrading an older database
+
+- **From before the July 2025 province merger:** nothing to do. `config/ProvinceUpgrade.java` renames the
+  routes to the 34 provinces on start and retires the few that now start and end in one province.
+  Accounts and bookings are kept.
+- **From before coaches and promo codes existed:** the tables changed, so drop the database once
+  (`DROP DATABASE hcoach;`) and start the app. **This deletes all accounts and bookings.**
 
 ## Structure
 
@@ -85,12 +113,10 @@ src/main/java/com/busbooking
 ├── security/     SecurityConfig (who may call what), JWT config, TokenService
 ├── controller/   REST endpoints under /api/v1 (manage/ = manager & admin endpoints)
 ├── exception/    Custom exceptions + JSON error handler
-└── config/       CORS, OpenAPI, sample data and demo account seeders
-src/main/resources/static
-├── index.html    Page shell
-├── styles.css    Styles from the H Coach design
-└── app.js        Screens and API calls
+└── config/       CORS, OpenAPI, sample data, demo accounts, province upgrade
 ```
+
+The database schema is in [`../docs/database/hcoach_backend_schema.sql`](../docs/database/hcoach_backend_schema.sql).
 
 ## API
 
@@ -112,7 +138,6 @@ Full, always-current reference: `/swagger-ui.html`. 🔓 = no login needed, 🔒
 | PUT 🔒 | `/api/v1/users/me/password` | `{currentPassword, newPassword}` → logs out every device |
 
 Passwords: 8–72 characters with upper- and lower-case letters, a number and a symbol.
-Until real email is added, the verification link is written to the application log (`[dev mail]`).
 
 ### Trips and bookings
 
@@ -121,7 +146,7 @@ Until real email is added, the verification link is written to the application l
 | GET | `/api/v1/cities` | Cities for the From / To dropdowns |
 | GET | `/api/v1/routes` | Every route: cities, stations, km, timetable duration, cheapest fare, station map positions |
 | GET | `/api/v1/routes/popular` | Popular route cards (cheapest fare, duration) |
-| GET | `/api/v1/trips/search?from=TP. Hồ Chí Minh&to=Đà Lạt&date=2026-11-20` | Scheduled trips that day that haven't departed |
+| GET | `/api/v1/trips/search?from=TP. Hồ Chí Minh&to=Lâm Đồng&date=2026-12-20` | Scheduled trips that day that haven't departed |
 | GET | `/api/v1/trips/{id}` | One trip |
 | GET | `/api/v1/trips/{id}/seats` | Seat plan and booked seats |
 | POST | `/api/v1/bookings/quote` | Price for `{tripId, seats, promoCode}` |
@@ -134,43 +159,6 @@ Until real email is added, the verification link is written to the application l
 
 Search results and popular routes include the route's id (`routeId` / `id`) for the traffic calls.
 
-The frontend in `../frontend/hcoach` uses `/api/v1/routes` and the traffic endpoint on its **Routes**
-screen. Serve it with VS Code Live Server (port 5500), which the backend's CORS settings allow
-(`app.cors.allowed-origins`, or the `CORS_ORIGINS` environment variable).
-
-### Live traffic (TomTom or Google Maps)
-
-`GET /api/v1/routes/{id}/traffic` asks **TomTom's Routing API** (or Google's Routes API, if that key is
-set instead) how long the drive between the route's two stations takes right now:
-
-```json
-{"routeId":1,"origin":"TP. Hồ Chí Minh","destination":"Đà Lạt","source":"TOMTOM",
- "scheduledMinutes":420,"typicalMinutes":395,"currentMinutes":452,"delayMinutes":57,"level":"MODERATE",
- "distanceKm":305.4,"encodedPolyline":"...","speedIntervals":[],"checkedAt":"2026-11-23T17:05:12",
- "stale":false,"note":null}
-```
-
-- `level`: `LIGHT` (under 10 % slower than an empty road), `MODERATE` (10–30 %), `HEAVY` (30 % or more).
-- `encodedPolyline` is the road path in Google's encoded-polyline format (whichever provider answered),
-  for drawing on a map; Leaflet, MapLibre and Google Maps all have decoders. `speedIntervals` split that
-  line into `NORMAL` / `SLOW` / `TRAFFIC_JAM` stretches (always with TomTom; with Google only when
-  `app.traffic.speed-intervals=true`).
-- Stations are sent by map position (`originLat/Lng`, `destinationLat/Lng` on the route; the sample
-  positions are approximate and can be corrected with `PUT /api/v1/manage/routes/{id}`). TomTom needs
-  them; Google can fall back to the station name.
-- **Cost control.** One answer per route is reused for 5 minutes (`app.traffic.cache-ttl`) however many
-  people ask, and at most 160 requests a day are sent (`app.traffic.daily-limit`). TomTom's free plan
-  allows about 2,500 a day, so this can be raised; Google bills each request. Past the limit, or if the
-  provider fails, the last answer is returned with `"stale": true` and a `note`; with no earlier answer
-  the call fails with `503 TRAFFIC_UNAVAILABLE`. The daily count is kept in memory and restarts with the app.
-- **Without a key** the feature is off (503), except in the h2 mode, which returns made-up rush-hour
-  numbers marked `"source":"SIMULATED"`. `TRAFFIC_PROVIDER=simulated` does the same anywhere.
-- Managers can check the setup and today's usage at `GET /api/v1/manage/traffic/status`.
-
-Getting a TomTom key: sign up at developer.tomtom.com (no credit card), copy the key from the
-dashboard, and put `TOMTOM_API_KEY=...` in `.env`. Keep it on the server only; a map in the browser needs
-its own key.
-
 ### Management (🔒 manager or admin)
 
 Every list takes `page` (from 1), `size` (10, 20, 50 or 100) and one or more `sort=field,asc|desc`, and
@@ -182,33 +170,13 @@ Every change is also written to the audit log.
 |---|---|---|---|
 | Operators | `/api/v1/manage/operators` GET, POST, `/{id}` GET, PUT, DELETE, `/{id}/restore` POST | q, active, minRating, maxRating, createdFrom, createdTo | Unique name; can't remove while it has coaches in service |
 | Coaches | `/api/v1/manage/coaches` (same set) | q (plate), operatorId, type, status, minSeats, maxSeats, yearFrom, yearTo | Plate like `51B-123.45`, unique; 3–12 rows; with upcoming trips can't be retired, resized, moved or sent to maintenance |
-| Routes | `/api/v1/manage/routes` (same set) | q, origin, destination, active, popular, minPrice, maxPrice, maxDurationMinutes | Different cities; unique pair; with upcoming trips can't be removed or change cities |
+| Routes | `/api/v1/manage/routes` (same set) | q, origin, destination, active, popular, minPrice, maxPrice, maxDurationMinutes | Different cities; unique cities and stations; with upcoming trips can't be removed or change cities |
 | Trips | `/api/v1/manage/trips` GET, POST, `/{id}` GET, PUT, DELETE (`?reason=`) | routeId, origin, destination, operatorId, coachId, coachType, status, departureFrom/To, minPrice, maxPrice | Future departure; arrival 10 min–48 h later; coach not on an overlapping trip; route fixed once seats are sold; a new coach must have every sold seat; DELETE cancels the trip **and all its bookings** |
 | Promo codes | `/api/v1/manage/promo-codes` (same set as operators) | q, active, validOn, minDiscount, maxDiscount | validTo ≥ validFrom; used codes can't be renamed; limit ≥ uses |
 | Bookings | `/api/v1/manage/bookings` GET, `/{code}` GET | q, status, tripId, routeId, operatorId, departureFrom/To, createdFrom/To | Read-only |
 
 DELETE on operators, coaches, routes and promo codes is a **soft delete** (the record is kept and can be
 restored), so past bookings never lose their history.
-
-### City buses (Ho Chi Minh City)
-
-169 HCMC bus lines (315 directions, about 5,900 stops) with their road paths, stops, hours, frequency
-and fares, from **OpenStreetMap** (data © OpenStreetMap contributors, ODbL; show that credit wherever
-the data appears). Loaded on first start from `src/main/resources/citybus/hcmc-bus-osm.json`.
-
-| Method | Path | Purpose |
-|---|---|---|
-| GET | `/api/v1/city-buses?q=` | Lines in number order. `q` matches line number, name, terminals or **any stop name**, with or without accents (`ben thanh`) |
-| GET | `/api/v1/city-buses/{id}` | One line: each direction's path (`polyline`, Google encoded format), length and stops in order |
-| GET | `/api/v1/city-buses/stops/near?lat=&lng=&radius=500` | Stops near a point, nearest first, with the lines at each (radius up to 2,000 m) |
-| POST 🔒 admin | `/api/v1/admin/city-buses/import` | Re-download from OpenStreetMap's Overpass API (a minute or two; the public servers are often busy) |
-| POST 🔒 admin | `/api/v1/admin/city-buses/import-file` | Import a saved Overpass answer sent as the body (query: `CityBusImportService.OVERPASS_QUERY`) |
-| GET 🔒 admin | `/api/v1/admin/city-buses/snapshot` | Current data in the bundled-file format, to refresh `hcmc-bus-osm.json` |
-
-`openingHours` (`Mo-Su 05:00-22:00`), `headway` (`00:08-00:20` = every 8–20 minutes) and `fare`
-(`6000 VND`, also `fareVnd`) are OSM's values and can be missing for some lines. The importer fixes
-common OSM mistakes (road pieces or stops listed out of order, extra road past the terminals); about a
-dozen loop or feeder lines still draw slightly past their last stop, and line 104 has a gap in OSM.
 
 ### Admin (🔒 admin only)
 
@@ -222,6 +190,56 @@ dozen loop or feeder lines still draw slightly past their last stop, and line 10
 | GET | `/api/v1/admin/audit-logs` | Who changed what. Filters: entityType, entityId, actor, action, from, to |
 
 An admin can't change their own role or deactivate themselves, and the last active admin is protected.
+
+### Live traffic (TomTom or Google Maps)
+
+The current website does not show this yet; it is available through the API.
+
+`GET /api/v1/routes/{id}/traffic` asks **TomTom's Routing API** (or Google's Routes API, if that key is
+set instead) how long the drive between the route's two stations takes right now:
+
+```json
+{"routeId":1,"origin":"TP. Hồ Chí Minh","destination":"Lâm Đồng","source":"TOMTOM",
+ "scheduledMinutes":420,"typicalMinutes":395,"currentMinutes":452,"delayMinutes":57,"level":"MODERATE",
+ "distanceKm":305.4,"encodedPolyline":"...","speedIntervals":[],"checkedAt":"2026-11-23T17:05:12",
+ "stale":false,"note":null}
+```
+
+- `level`: `LIGHT` (under 10 % slower than an empty road), `MODERATE` (10–30 %), `HEAVY` (30 % or more).
+- `encodedPolyline` is the road path in Google's encoded-polyline format (whichever provider answered),
+  for drawing on a map. `speedIntervals` split that line into `NORMAL` / `SLOW` / `TRAFFIC_JAM`
+  stretches (always with TomTom; with Google only when `app.traffic.speed-intervals=true`).
+- Stations are sent by map position (`originLat/Lng`, `destinationLat/Lng` on the route; the sample
+  positions are approximate and can be corrected with `PUT /api/v1/manage/routes/{id}`).
+- **Cost control.** One answer per route is reused for 5 minutes (`app.traffic.cache-ttl`), and at most
+  160 requests a day are sent (`app.traffic.daily-limit`). Past the limit, or if the provider fails, the
+  last answer is returned with `"stale": true`; with no earlier answer the call fails with
+  `503 TRAFFIC_UNAVAILABLE`. The daily count restarts with the app.
+- **Without a key** the feature is off (503), except in the h2 mode, which returns made-up numbers marked
+  `"source":"SIMULATED"`. `TRAFFIC_PROVIDER=simulated` does the same anywhere.
+- Managers can check the setup and today's usage at `GET /api/v1/manage/traffic/status`.
+
+To get a TomTom key, sign up at developer.tomtom.com and put `TOMTOM_API_KEY=...` in `.env`.
+Keep it on the server only.
+
+### City buses (Ho Chi Minh City)
+
+The current website does not show these yet; they are available through the API.
+
+169 HCMC bus lines (315 directions, about 5,900 stops) with road paths, stops, hours, frequency and
+fares, from **OpenStreetMap** (data © OpenStreetMap contributors, ODbL; show that credit wherever the
+data appears). Loaded on first start from `src/main/resources/citybus/hcmc-bus-osm.json`.
+
+| Method | Path | Purpose |
+|---|---|---|
+| GET | `/api/v1/city-buses?q=` | Lines in number order. `q` matches line number, name, terminals or **any stop name**, with or without accents |
+| GET | `/api/v1/city-buses/{id}` | One line: each direction's path, length and stops in order |
+| GET | `/api/v1/city-buses/stops/near?lat=&lng=&radius=500` | Stops near a point, nearest first (radius up to 2,000 m) |
+| POST 🔒 admin | `/api/v1/admin/city-buses/import` | Re-download from OpenStreetMap's Overpass API |
+| POST 🔒 admin | `/api/v1/admin/city-buses/import-file` | Import a saved Overpass answer sent as the body |
+| GET 🔒 admin | `/api/v1/admin/city-buses/snapshot` | Current data in the bundled-file format |
+
+Opening hours, frequency and fare are OpenStreetMap's values and can be missing for some lines.
 
 ### Errors
 
@@ -243,29 +261,22 @@ Codes: `VALIDATION_FAILED`, `BAD_REQUEST`, `INVALID_TOKEN`, `WRONG_PASSWORD` (40
 - **Login** uses a 15-minute JWT access token (HS256) and a 7-day refresh token. Refresh tokens are
   single-use; replaying an old one revokes all of that user's sessions. Only SHA-256 hashes of refresh and
   verification tokens are stored. Passwords are hashed with BCrypt (cost 12).
-- **Roles**: Customer, Driver, Manager, Admin. New sign-ups are customers; `/api/v1/manage/**` needs Manager
-  or Admin, `/api/v1/admin/**` is admin-only.
+- **Roles**: Customer, Driver, Manager, Admin. New sign-ups are customers.
 - **Security headers**: Content-Security-Policy, X-Frame-Options, X-Content-Type-Options, Referrer-Policy.
   CSRF tokens are not needed because the token travels in a header, not a cookie.
-
-- **Price** is always calculated on the server in whole VND: seat price, +30.000 ₫ for rows 1–2, promo
+- **Price** is calculated on the server in whole VND: seat price, +30.000 ₫ for rows 1–2, promo
   discount, then 8% VAT.
-- **Promo codes** (table `promo_codes`) can have start/end dates, a usage limit and a minimum fare. The code's
-  row is locked while booking so a limited code can't be over-used. Samples: `FIRSTRIDE` 10%, `WEEKEND` 15%
-  on fares ≥ 300.000 ₫, `TET2027` (not valid yet), `HELLOSAIGON` (expired).
-- **Seats** are rows of A–D; the number of rows comes from the coach (3–12). A seat can't be booked twice; the
-  trip row is locked while booking. At most 6 seats per booking. Cancelled trips can't be booked.
+- **Promo codes** can have start/end dates, a usage limit and a minimum fare. The code's row is locked
+  while booking so a limited code can't be over-used.
+- **Seats** are rows of A–D; the number of rows comes from the coach (3–12). A seat can't be booked twice;
+  the trip row is locked while booking. At most 6 seats per booking. Cancelled trips can't be booked.
 - **Bookings** can only be viewed or cancelled with both the booking code and the matching email.
-- **Status** shown as Upcoming / Completed / Cancelled; Completed means the departure time has passed.
+- **Status** is Upcoming, Completed or Cancelled; Completed means the departure time has passed.
 
-## Not built yet (placeholders in the design)
+## Not built yet
 
-- Login / sign up screens on the bundled page (the API exists; the page still uses booking codes for My Trips).
-- Real payment. The card fields on the page are never read or sent; a booking is confirmed without charging.
-- Confirmation emails, the FAMILY deal, and the "24 hours before departure" cancellation limit.
-- The bundled page still has US-themed marketing text (hero, reviews, deals); prices and stations are real data.
-
-## Next steps
-
-See `../docs/BACKEND_PLAN.md`. Next (phase 3): booking holds that expire, cancellation/refund policy,
-dynamic pricing, trip status workflow (boarding → departed → arrived), driver assignment and passenger lists.
+- Real payment: a booking is confirmed without charging.
+- Booking confirmation and reminder emails.
+- A cancellation deadline (such as 24 hours before departure) and refunds.
+- Booking holds that expire, dynamic pricing, trip status workflow (boarding → departed → arrived),
+  driver assignment and passenger lists.

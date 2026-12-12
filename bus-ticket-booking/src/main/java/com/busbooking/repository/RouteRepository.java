@@ -16,5 +16,6 @@ public interface RouteRepository extends JpaRepository<Route, Long>, JpaSpecific
     @Query("select distinct r.origin from Route r where r.active = true order by r.origin")
     List<String> findCities();
 
-    boolean existsByOriginIgnoreCaseAndDestinationIgnoreCase(String origin, String destination);
+    boolean existsByOriginIgnoreCaseAndDestinationIgnoreCaseAndOriginStationIgnoreCaseAndDestinationStationIgnoreCase(
+            String origin, String destination, String originStation, String destinationStation);
 }

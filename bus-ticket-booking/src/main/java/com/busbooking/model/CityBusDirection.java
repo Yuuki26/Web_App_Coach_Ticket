@@ -34,7 +34,7 @@ public class CityBusDirection {
 
     /** Road path in Google's encoded polyline format (simplified to about 10 m). */
     @Lob
-    @Column(nullable = false)
+    @Column(nullable = false, length = org.hibernate.Length.LONG32) // without a length MySQL gets TINYTEXT (255 bytes)
     private String polyline;
 
     /** Length of the path in metres. */

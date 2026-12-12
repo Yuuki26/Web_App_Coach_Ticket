@@ -30,9 +30,9 @@ public class DemoUserSeeder implements CommandLineRunner {
     private record Demo(String email, String password, String fullName, String phone, Role role) {}
 
     private static final List<Demo> ACCOUNTS = List.of(
-            new Demo("admin@test.com", "Admin123!", "Alex Morgan", "+1 555 0101", Role.ADMIN),
-            new Demo("manager@test.com", "Manager123!", "Taylor Brooks", "+1 555 0102", Role.MANAGER),
-            new Demo("customer@test.com", "Customer123!", "Jordan Lee", "+1 555 0104", Role.CUSTOMER));
+            new Demo("admin@test.com", "Admin123!", "Alex Morgan", "+84 900 000 101", Role.ADMIN),
+            new Demo("manager@test.com", "Manager123!", "Taylor Brooks", "+84 900 000 102", Role.MANAGER),
+            new Demo("customer@test.com", "Customer123!", "Jordan Lee", "+84 900 000 104", Role.CUSTOMER));
 
     private final UserRepository users;
     private final PasswordEncoder passwordEncoder;
@@ -47,7 +47,13 @@ public class DemoUserSeeder implements CommandLineRunner {
     public void run(String... args) {
         int added = 0;
         for (Demo d : ACCOUNTS) {
-            if (users.existsByEmail(d.email())) continue;
+            if (users.existsByEmail(d.email())) {
+                // The samples first had US numbers, too short for the checkout. A number someone changed is left alone.
+                users.findByEmail(d.email())
+                        .filter(u -> u.getPhone() != null && u.getPhone().startsWith("+1 555 010"))
+                        .ifPresent(u -> u.setPhone(d.phone()));
+                continue;
+            }
             User user = new User(d.email(), passwordEncoder.encode(d.password()), d.fullName(), d.phone(),
                     d.role(), UserStatus.ACTIVE);
             user.markEmailVerified();

@@ -39,14 +39,13 @@ cd bus-ticket-booking
 if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 ```
 
-Open `.env` and set:
+Open `.env` and fill in one line, `DB_PASSWORD`, with your MySQL password. That is all that is needed.
 
-| Setting | Value |
+| Optional | When to set it |
 |---|---|
-| `DB_PASSWORD` | Your MySQL password (`DB_USER` is `root` unless you change it) |
-| `JWT_SECRET` | Any random text of 32 characters or more |
-| `APP_PUBLIC_URL` | `http://localhost:3000`, so email links open the frontend |
-| `MAIL_HOST`, `MAIL_USERNAME`, `MAIL_PASSWORD` | Only for real verification emails; leave `MAIL_HOST` empty to print the link in the backend log |
+| `DB_USER` | Your MySQL user is not `root` |
+| `JWT_SECRET` | To stay logged in when the backend restarts: any random text of 32 characters or more |
+| `MAIL_HOST`, `MAIL_USERNAME`, `MAIL_PASSWORD` | To send real verification emails. Unless all three are set, the link is printed in the backend log |
 
 `.env` holds passwords. Git ignores it; do not commit or share it.
 
@@ -102,7 +101,7 @@ cd bus-ticket-booking
 | `Port 8081 was already in use` | A backend is already running; stop it first |
 | The site loads but shows no trips, or login fails | The backend is not running on port 8081 |
 | Old city names or missing routes | Restart the backend, then press `Ctrl+F5` in the browser |
-| No verification email | Check the spam folder. With `MAIL_HOST` empty, copy the link from the `[dev mail]` line in the backend log |
+| No verification email | Check the spam folder. Without complete mail settings, copy the link from the `[dev mail]` line in the backend log |
 | `npx` is blocked in PowerShell | Type `npx.cmd` instead |
 
 ## What is in the project

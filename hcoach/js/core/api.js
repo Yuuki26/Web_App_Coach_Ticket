@@ -112,10 +112,12 @@ async function authRequest(path, options = {}) {
 
 // Mở lại trang: hiện tên ngay, rồi hỏi backend xem phiên còn dùng được không.
 async function restoreSession() {
-  if (!readSession()) return;
+  const before = readSession();
+  if (!before) return;
   try {
     const user = await authRequest('/users/me');
-    state.authUser = toAuthUser(user);
+    updateSessionUser(user); // hồ sơ có thể đã đổi trên máy khác
+    refreshPrefill(before.user, user);
   } catch (e) {
     if (e.status === 0) return; // server đang tắt: giữ nguyên phiên
   }

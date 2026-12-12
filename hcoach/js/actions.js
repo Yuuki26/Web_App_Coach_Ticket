@@ -30,6 +30,14 @@ function prefillPassenger() {
   if (s.user.phone && p.phone.trim() === '+84') p.phone = s.user.phone;
 }
 
+// Ô nào còn đúng giá trị điền sẵn từ hồ sơ cũ thì đổi sang hồ sơ mới; ô khách tự gõ giữ nguyên
+function refreshPrefill(old, user) {
+  if (!old) return;
+  const p = state.passenger;
+  if (p.name === old.fullName) p.name = user.fullName;
+  if (old.phone && user.phone && p.phone === old.phone) p.phone = user.phone;
+}
+
 // Mở trang thông tin. target có thể kèm #mục, ví dụ 'help#contact'
 function navigatePage(target) {
   const [id, anchor] = String(target).split('#');
@@ -275,7 +283,7 @@ function executeSearch() {
     return;
   }
   state.filterBusTypes = [];
-  state.filterMaxPrice = 800000;
+  state.filterMaxPrice = null;
   state.expandedTripIds.clear();
   navigate('search');
   showToast(`Searching ${state.query.from} → ${state.query.to}…`, 'success');
@@ -303,7 +311,7 @@ function toggleBusType(bt) {
 
 function resetFilters() {
   state.filterBusTypes = [];
-  state.filterMaxPrice = 800000;
+  state.filterMaxPrice = null;
   render();
 }
 

@@ -4,7 +4,7 @@ import com.busbooking.model.User;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression;
+import org.springframework.context.annotation.Conditional;
 import org.springframework.mail.MailException;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
@@ -13,11 +13,11 @@ import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 /**
- * Sends account emails over SMTP. Used when MAIL_HOST is set; otherwise {@link LoggingAccountMailer}
- * writes the link to the log.
+ * Sends account emails over SMTP. Used when the mail settings are complete ({@link MailConfigured});
+ * otherwise {@link LoggingAccountMailer} writes the link to the log.
  */
 @Component
-@ConditionalOnExpression("'${spring.mail.host:}' != ''")
+@Conditional(MailConfigured.class)
 public class SmtpAccountMailer implements AccountMailer {
 
     private static final Logger log = LoggerFactory.getLogger(SmtpAccountMailer.class);

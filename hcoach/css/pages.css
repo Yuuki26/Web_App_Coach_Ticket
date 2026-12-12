@@ -906,7 +906,7 @@
 .legal-sec p { font-size: 0.95rem; line-height: 1.8; color: #334155; margin-bottom: 10px; }
 
 .refund-tiers { display: grid; grid-template-columns: 1fr; gap: 12px; margin-bottom: 10px; }
-@media (min-width: 720px) { .refund-tiers { grid-template-columns: repeat(3, 1fr); } }
+@media (min-width: 720px) { .refund-tiers { grid-template-columns: repeat(2, 1fr); } }
 .refund-tier { display: flex; flex-direction: column; gap: 6px; padding: 20px; border-radius: 18px; border: 1px solid; }
 .refund-tier-val { font-size: 1.6rem; font-weight: 900; letter-spacing: -0.02em; }
 .refund-tier-when { font-size: 0.85rem; font-weight: 600; color: #475569; }

@@ -32,7 +32,7 @@ import org.springframework.web.servlet.HandlerExceptionResolver;
 public class SecurityConfig {
 
     /** Pages and files served by this app. */
-    private static final String[] STATIC_FILES = {"/", "/index.html", "/app.js", "/styles.css", "/favicon.ico", "/error"};
+    private static final String[] OPEN_PAGES = {"/", "/favicon.ico", "/error"};
     private static final String[] API_DOCS = {"/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html"};
 
     @Bean
@@ -44,7 +44,7 @@ public class SecurityConfig {
                 .cors(Customizer.withDefaults())
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers(STATIC_FILES).permitAll()
+                        .requestMatchers(OPEN_PAGES).permitAll()
                         .requestMatchers(API_DOCS).permitAll()
                         .requestMatchers("/h2-console/**").permitAll() // only enabled in the "h2" profile
                         .requestMatchers("/api/v1/auth/**").permitAll()
@@ -68,7 +68,7 @@ public class SecurityConfig {
                         .referrerPolicy(r -> r.policy(ReferrerPolicyHeaderWriter.ReferrerPolicy.SAME_ORIGIN))
                         .contentSecurityPolicy(csp -> csp.policyDirectives(
                                 "default-src 'self'; "
-                                        + "script-src 'self' 'unsafe-inline'; "       // page uses inline onclick handlers
+                                        + "script-src 'self' 'unsafe-inline'; "
                                         + "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
                                         + "font-src 'self' https://fonts.gstatic.com; "
                                         + "img-src 'self' data: https://images.unsplash.com; "

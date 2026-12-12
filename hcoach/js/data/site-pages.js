@@ -20,8 +20,8 @@ const SITE_PAGES = {
   safety:        { group: 'Support', title: 'Safety standards', eyebrow: 'Ride with confidence', icon: 'shield', c1: '#3EE0A8', c2: '#047857', sub: 'How we vet operators, what we expect on every trip, and how to travel safely with H Coach.' },
   accessibility: { group: 'Support', title: 'Accessibility', eyebrow: 'Travel for everyone', icon: 'user', c1: '#FFB347', c2: '#FF5E00', sub: 'Our commitment to making booking and travelling with H Coach work for every rider.' },
   privacy:       { group: 'Legal', title: 'Privacy policy', eyebrow: 'Legal', icon: 'lock',        c1: '#A78BFA', c2: '#5B4FE0', sub: 'What information we collect, why we collect it, and the choices you have.', updated: '1 December 2026' },
-  terms:         { group: 'Legal', title: 'Terms of service', eyebrow: 'Legal', icon: 'checkCircle', c1: '#4FA3F7', c2: '#123F9E', sub: 'The rules that apply when you search, book and travel with H Coach.', updated: '1 December 2026' },
-  refund:        { group: 'Legal', title: 'Refund policy', eyebrow: 'Legal', icon: 'wallet',     c1: '#3EE0A8', c2: '#047857', sub: 'How cancellations, changes and refunds work — in plain language.', updated: '1 December 2026' }
+  terms:         { group: 'Legal', title: 'Terms of service', eyebrow: 'Legal', icon: 'checkCircle', c1: '#4FA3F7', c2: '#123F9E', sub: 'The rules that apply when you search, book and travel with H Coach.', updated: '13 December 2026' },
+  refund:        { group: 'Legal', title: 'Refund policy', eyebrow: 'Legal', icon: 'wallet',     c1: '#3EE0A8', c2: '#047857', sub: 'How cancellations, changes and refunds work — in plain language.', updated: '13 December 2026' }
 };
 
 // Cột link ở footer (thứ tự hiển thị)
@@ -176,9 +176,9 @@ const FAQ_GROUPS = [
     ['How do promo codes work?', 'Enter the code on the passenger details step. The discount is applied before payment.']
   ]},
   { name: 'Changes & refunds', icon: 'wallet', items: [
-    ['Can I cancel my booking?', 'Most trips can be cancelled for a full refund up to 24 hours before departure. See our Refund policy for details.'],
-    ['How long does a refund take?', 'Refunds are usually returned to your original payment method within 3–5 business days.'],
-    ['Can I change my travel date?', 'Many operators allow date changes. Open My Trips, select your booking and follow the change options.']
+    ['Can I cancel my booking?', 'Yes. Open My Trips and cancel any time before your coach departs. Your seats are released straight away.'],
+    ['How long does a refund take?', 'This is a demo site: no money is taken when you book, so there is no refund to wait for.'],
+    ['Can I change my travel date?', 'Dates cannot be changed online. Cancel your booking before departure, then book the new date.']
   ]},
   { name: 'On the trip', icon: 'bus', items: [
     ['How early should I arrive?', 'We recommend arriving at the pick-up point 20–30 minutes before departure.'],
@@ -225,20 +225,18 @@ const LEGAL_DOCS = {
     { h: 'Using H Coach', p: ['H Coach is a booking platform that connects riders with independent coach and limousine operators. The operator is responsible for carrying out the trip.'] },
     { h: 'Bookings and tickets', p: ['A booking is confirmed once payment succeeds and your e-ticket is issued. Please check names, dates and routes before paying.'] },
     { h: 'Prices and payment', p: ['Prices are shown in VND and include applicable taxes and fees shown at checkout.'] },
-    { h: 'Changes and cancellations', p: ['Changes and refunds follow our Refund policy and any specific rules shown for your trip.'] },
+    { h: 'Changes and cancellations', p: ['You can cancel a booking any time before departure, as described in our Refund policy.'] },
     { h: 'Rider conduct', p: ['Please follow operator and driver instructions, and treat staff and fellow passengers with respect.'] },
     { h: 'Liability', p: ['We work hard to keep information accurate, but schedules can change due to traffic, weather or operator decisions.'] }
   ],
   refund: [
-    { h: 'Overview', p: ['Most trips booked on H Coach can be cancelled online from My Trips. The amount refunded depends on how close to departure you cancel.'] },
-    { h: 'Refund timing', p: ['Approved refunds go back to your original payment method, usually within 3–5 business days.'] },
-    { h: 'Operator cancellations', p: ['If an operator cancels your trip, you will receive a full refund or be offered an alternative departure.'] },
-    { h: 'Promo codes', p: ['Discounts from promo codes are not refunded as cash; the refund is based on the amount you actually paid.'] }
+    { h: 'Overview', p: ['You can cancel a booking online from My Trips any time before your coach departs. Your seats are released straight away.'] },
+    { h: 'Payments and refunds', p: ['This is a demo site: no money is taken when you book, so there is nothing to pay back.'] },
+    { h: 'Operator cancellations', p: ['If an operator cancels your trip, your booking shows as Cancelled in My Trips and you can book another departure.'] }
   ]
 };
-// Bảng mức hoàn tiền (khớp với "Free cancellation up to 24h before departure" ở trang chủ)
+// Đúng với backend: hủy được tới giờ khởi hành, trang thử nghiệm nên không thu tiền
 const REFUND_TIERS = [
-  { when: 'More than 24 hours before departure', refund: '100%', tone: 'good' },
-  { when: '6 – 24 hours before departure', refund: '50%', tone: 'mid' },
-  { when: 'Less than 6 hours / no-show', refund: 'Not refundable', tone: 'bad' }
+  { when: 'Any time before departure', refund: 'Free to cancel', tone: 'good' },
+  { when: 'After the coach has left', refund: 'No cancelling', tone: 'bad' }
 ];

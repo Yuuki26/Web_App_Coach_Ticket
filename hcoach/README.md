@@ -18,7 +18,8 @@ Open http://localhost:3000. Node.js is required (use `npx` on macOS or Linux).
 - Use `serve` as above. It reads `serve.json`, which lets an address such as `/search` be opened or
   refreshed directly. VS Code Live Server does not, so refreshing any page but the home page gives a 404.
   Restart `serve` after changing `serve.json`.
-- For email verification links set `APP_PUBLIC_URL=http://localhost:3000` in the backend's `.env`.
+- Email verification links open `http://localhost:3000`. If you serve the site somewhere else, set
+  `APP_PUBLIC_URL` to that address in the backend's `.env`.
 - The page calls `http://<same host>:8081/api/v1`. To use another address, set `window.HCOACH_API_BASE`
   before `js/core/api.js` loads, and add this site's address to the backend's `CORS_ORIGINS`.
 

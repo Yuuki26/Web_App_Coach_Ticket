@@ -20,7 +20,7 @@ The `hcoach` database and its tables are created on the first start. API documen
 http://localhost:8081/swagger-ui.html (click **Authorize** and paste an access token).
 
 Port 8081 is used because 8080 is often taken; change `server.port` in `application.properties` if needed.
-The app also serves a small, older booking page at http://localhost:8081; use `../hcoach` instead.
+Opening http://localhost:8081 itself sends you to the website (`APP_PUBLIC_URL`).
 
 ### Without MySQL
 
@@ -49,8 +49,8 @@ Environment variables, or a `.env` file next to `pom.xml` (copy `.env.example`; 
 | `DB_USER` | `root` | MySQL user |
 | `DB_PASSWORD` | empty | MySQL password |
 | `JWT_SECRET` | random per start | Signs login tokens. 32+ characters. **Set it**, or everyone is logged out on restart |
-| `APP_PUBLIC_URL` | `http://localhost:8081` | Start of the email verification link. Set `http://localhost:3000` for `../hcoach` |
-| `MAIL_HOST` | empty | SMTP server. Empty: the verification link is written to the log (`[dev mail]`) |
+| `APP_PUBLIC_URL` | `http://localhost:3000` | Address of the website: email verification links and `/` on the backend lead there |
+| `MAIL_HOST` | empty | SMTP server. Unless host, username and password are all set, the verification link is written to the log (`[dev mail]`) |
 | `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD` | `587`, empty, empty | SMTP login. For Gmail use `smtp.gmail.com` and an app password |
 | `CORS_ORIGINS` | ports 3000, 5173, 5500 on localhost | Sites allowed to call the API |
 | `TOMTOM_API_KEY` | empty | Server-side TomTom key for live traffic |

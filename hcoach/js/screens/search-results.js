@@ -7,7 +7,7 @@ let lastRenderedTripKey = '';
 function getFilteredTrips() {
   return state.trips
     .filter(t => state.filterBusTypes.length === 0 || state.filterBusTypes.includes(t.busType))
-    .filter(t => t.price <= state.filterMaxPrice)
+    .filter(t => state.filterMaxPrice === null || t.price <= state.filterMaxPrice)
     .sort((a, b) => {
       if (state.sortBy === 'cheapest') return a.price - b.price;
       if (state.sortBy === 'rated') return b.rating - a.rating;
@@ -15,14 +15,21 @@ function getFilteredTrips() {
     });
 }
 
+// The slider reaches 800,000₫, or further when a trip in the results costs more
+function priceCeiling() {
+  return state.trips.reduce((max, t) => Math.max(max, Math.ceil(t.price / 5000) * 5000), 800000);
+}
+
 function getPricePercent(val) {
-  return Math.max(0, Math.min(100, ((val - 50000) / (800000 - 50000)) * 100));
+  return Math.max(0, Math.min(100, ((val - 50000) / (priceCeiling() - 50000)) * 100));
 }
 
 function renderFiltersHtml() {
   const busTypes = [['Seater', 'users'], ['Sleeper', 'bus'], ['VIP Limousine', 'zap']];
-  const pct = getPricePercent(state.filterMaxPrice);
-  const hasActiveFilter = state.filterBusTypes.length > 0 || state.filterMaxPrice < 800000;
+  const ceiling = priceCeiling();
+  const maxPrice = state.filterMaxPrice ?? ceiling;
+  const pct = getPricePercent(maxPrice);
+  const hasActiveFilter = state.filterBusTypes.length > 0 || state.filterMaxPrice !== null;
 
   return `
     <div class="flt-card">
@@ -45,21 +52,21 @@ function renderFiltersHtml() {
       <div class="flt-sec">
         <div class="flex items-center justify-between mb-3">
           <h3 class="flt-h" style="margin:0;"><span>${icon('wallet', 14)}</span> Max price</h3>
-          <strong class="flt-price js-max-price-value">${formatVND(state.filterMaxPrice)}</strong>
+          <strong class="flt-price js-max-price-value">${formatVND(maxPrice)}</strong>
         </div>
         <input
           type="range"
           class="price-slider flt-slider"
           min="50000"
-          max="800000"
+          max="${ceiling}"
           step="5000"
-          value="${state.filterMaxPrice}"
+          value="${maxPrice}"
           style="--val:${pct}%"
           aria-label="Max price"
           oninput="onPriceSliderInput(this)"
         />
         <div class="flex justify-between text-xs text-muted mt-2">
-          <span>50,000₫</span><span>800,000₫</span>
+          <span>50,000₫</span><span>${formatVND(ceiling)}</span>
         </div>
       </div>
 
@@ -173,10 +180,10 @@ function renderTripListHtml(list) {
 
 function onPriceSliderInput(el) {
   const val = Number(el.value);
-  state.filterMaxPrice = val;
+  state.filterMaxPrice = val >= priceCeiling() ? null : val;
   const pct = getPricePercent(val);
   const formatted = formatVND(val);
-  const hasActiveFilter = state.filterBusTypes.length > 0 || val < 800000;
+  const hasActiveFilter = state.filterBusTypes.length > 0 || state.filterMaxPrice !== null;
 
   // Update slider track fill & price labels directly without re-rendering sidebar
   el.style.setProperty('--val', pct + '%');

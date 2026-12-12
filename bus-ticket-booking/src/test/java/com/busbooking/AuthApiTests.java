@@ -1,6 +1,7 @@
 package com.busbooking;
 
 import com.busbooking.config.DataSeeder;
+import com.busbooking.config.DemoUserSeeder;
 import com.busbooking.config.DriverRoleRemoval;
 import com.busbooking.model.Role;
 import com.busbooking.dto.TripResponse;
@@ -51,6 +52,7 @@ class AuthApiTests {
     @Autowired MockMvc mvc;
     @Autowired UserRepository users;
     @Autowired JdbcTemplate jdbc;
+    @Autowired DemoUserSeeder demoUserSeeder;
     @Autowired DriverRoleRemoval driverRoleRemoval;
     @Autowired TripService tripService;
     @MockitoSpyBean AccountMailer mailer;
@@ -217,6 +219,19 @@ class AuthApiTests {
 
     private int count(String sql) {
         return jdbc.queryForObject(sql, Integer.class);
+    }
+
+    @Test
+    void sampleAccountsHavePhonesTheCheckoutAccepts() {
+        jdbc.update("update users set phone = '+1 555 0104' where email = 'customer@test.com'"); // as an older database has it
+
+        demoUserSeeder.run();
+
+        List<String> phones = jdbc.queryForList("select phone from users where email in "
+                + "('admin@test.com', 'manager@test.com', 'customer@test.com')", String.class);
+        assertEquals(3, phones.size());
+        // The details step of a booking needs at least 9 digits.
+        for (String phone : phones) assertTrue(phone.replaceAll("[^0-9]", "").length() >= 9, phone);
     }
 
     // ---------- tokens ----------

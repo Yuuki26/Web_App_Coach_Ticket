@@ -41,7 +41,7 @@ const state = {
   trips: [],
   sortBy: 'cheapest', // cheapest | earliest | rated
   filterBusTypes: [],
-  filterMaxPrice: 800000,
+  filterMaxPrice: null,   // null = no limit
   mobileFilterOpen: false,
   expandedTripIds: new Set(),
 

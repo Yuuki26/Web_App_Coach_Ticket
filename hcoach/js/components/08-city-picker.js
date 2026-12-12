@@ -2,10 +2,10 @@
  * 8. ALL 63 VIETNAM PROVINCES DROPDOWN PICKER
  * ========================================================================= */
 function renderCityOptions(field, searchText) {
-  const exclude = field === 'from' ? state.query.to : state.query.from;
+  const exclude = field === 'from' ? '' : state.query.from;
   const current = state.query[field];
   const kw = normalizeSearch(searchText);
-  const avail = ALL_PROVINCES_VN.filter(c => c !== exclude);
+  const avail = field === 'from' ? originCities() : destinationsFrom(state.query.from);
 
   const renderRow = (city) => `
     <button type="button" class="city-opt ${city === current ? 'active' : ''}" onclick="selectCity('${field}', '${escapeHtml(city)}')">
@@ -30,7 +30,7 @@ function renderCityOptions(field, searchText) {
   }
 
   // Điểm phổ biến: dạng ô chọn nhanh
-  const featured = FEATURED_CITIES.filter(c => c !== exclude).slice(0, 8);
+  const featured = FEATURED_CITIES.filter(c => c !== exclude && avail.includes(c)).slice(0, 8);
   const chips = `
     <div class="city-group-hdr">${icon('zap', 11)} Popular destinations</div>
     <div class="city-chips">
@@ -46,7 +46,7 @@ function renderCityOptions(field, searchText) {
     return hdr + renderRow(c);
   }).join('');
 
-  return `${chips}<div class="city-group-hdr">${icon('mapPin', 11)} All 63 provinces &amp; cities</div>${rows}`;
+  return `${chips}<div class="city-group-hdr">${icon('mapPin', 11)} All destinations</div>${rows}`;
 }
 
 function renderCityPicker(field, label) {
@@ -71,7 +71,7 @@ function renderCityPicker(field, label) {
             <span class="city-dd-ic" style="--pc:${field === 'from' ? '#1B6BB0' : '#FF7A1A'};">${icon('mapPin', 15)}</span>
             <div>
               <b>${field === 'from' ? 'Where from?' : 'Where to?'}</b>
-              <small>Choose from 63 provinces &amp; cities</small>
+              <small>Places we travel to</small>
             </div>
           </div>
           <div class="city-dropdown-search">

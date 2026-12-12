@@ -18,9 +18,8 @@ const ALL_PROVINCES_VN = [
 ];
 
 const FEATURED_CITIES = [
-  'Ho Chi Minh City', 'Hanoi', 'Da Nang', 'Lam Dong (Da Lat)',
-  'Lao Cai (Sa Pa)', 'Khanh Hoa (Nha Trang)', 'Can Tho',
-  'Hai Phong', 'Thua Thien Hue', 'Quang Ninh (Ha Long)', 'Ba Ria - Vung Tau'
+  'Ho Chi Minh City', 'Lam Dong (Da Lat)', 'Ba Ria - Vung Tau', 'Can Tho',
+  'Khanh Hoa (Nha Trang)', 'Binh Thuan (Phan Thiet)', 'An Giang (Chau Doc)', 'Ca Mau'
 ];
 
 // Extra search aliases so both Vietnamese (with/without tones) & English queries match
@@ -35,41 +34,13 @@ const CITY_SEARCH_ALIASES = {
   'Quang Ninh (Ha Long)': 'ha long halong quang ninh',
   'Kien Giang (Phu Quoc)': 'phu quoc rach gia kien giang',
   'Quang Nam (Hoi An)': 'hoi an quang nam',
-  'Binh Thuan (Mui Ne)': 'mui ne phan thiet binh thuan'
+  'Binh Thuan (Phan Thiet)': 'mui ne phan thiet binh thuan',
+  'An Giang (Chau Doc)': 'chau doc an giang',
+  'Kien Giang (Rach Gia)': 'rach gia kien giang',
+  'Ba Ria - Vung Tau': 'vung tau',
+  'Ca Mau': 'ca mau',
+  'Can Tho': 'can tho'
 };
-
-const BUS_STATIONS_MAP = {
-  'Ho Chi Minh City': 'New Mien Dong Bus Station',
-  'Hanoi': 'My Dinh Bus Station',
-  'Da Nang': 'Da Nang Central Bus Station',
-  'Lam Dong (Da Lat)': 'Da Lat Intercity Bus Station',
-  'Lao Cai (Sa Pa)': 'Sa Pa Bus Station',
-  'Khanh Hoa (Nha Trang)': 'South Nha Trang Bus Station',
-  'Can Tho': 'Can Tho Central Bus Station',
-  'Hai Phong': 'Vinh Niem Bus Station',
-  'Thua Thien Hue': 'South Hue Bus Station',
-  'Ba Ria - Vung Tau': 'Vung Tau Bus Station',
-  'Quang Ninh (Ha Long)': 'Bai Chay Bus Station',
-  'Quang Nam (Hoi An)': 'Hoi An Bus Station',
-  'Kien Giang (Phu Quoc)': 'Rach Gia Bus Station',
-  'Nghe An (Vinh)': 'North Vinh Bus Station',
-  'Thanh Hoa': 'North Thanh Hoa Bus Station',
-  'Binh Dinh (Quy Nhon)': 'Quy Nhon Bus Station',
-  'Dak Lak (Buon Ma Thuot)': 'South Buon Ma Thuot Bus Station',
-  'Gia Lai (Pleiku)': 'Duc Long Gia Lai Bus Station',
-  'Binh Thuan (Mui Ne)': 'North Phan Thiet Bus Station',
-  'Ninh Binh': 'Ninh Binh Central Bus Station',
-  'Dong Nai': 'Bien Hoa Bus Station',
-  'Binh Duong': 'Binh Duong Bus Station',
-  'An Giang': 'Long Xuyen Bus Station',
-  'Ca Mau': 'Ca Mau Bus Station'
-};
-
-function getStationName(province) {
-  if (BUS_STATIONS_MAP[province]) return BUS_STATIONS_MAP[province];
-  const clean = province.replace(/\s*\(.*?\)\s*/g, '').trim();
-  return `${clean} Central Bus Station`;
-}
 
 function normalizeSearch(str) {
   return String(str || '')

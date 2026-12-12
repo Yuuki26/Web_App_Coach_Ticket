@@ -55,10 +55,10 @@ function renderPassengerScreen() {
   const trip = state.selectedTrip;
   if (!trip) return '';
   const count = state.selectedSeats.length;
-  const subtotal = trip.price * count;
+  const extra = legroomSeats();
+  const { base: subtotal, discount } = calcTotals(); // base đã gồm phụ thu ghế rộng chân
   const valid = isPassengerValid();
-  const { discount } = calcTotals();
-  const promo = state.appliedPromo ? PROMO_CODES[state.appliedPromo] : null;
+  const promo = state.appliedPromo ? (PROMO_CODES[state.appliedPromo] || { label: 'Discount applied' }) : null;
 
   return `
     <div class="seat-topbar">
@@ -76,7 +76,7 @@ function renderPassengerScreen() {
             <div>
               <span class="seat-eyebrow">${icon('user', 12)} Step 2 of 4</span>
               <h2>Who's travelling?</h2>
-              <p>We'll send your QR e-ticket and trip updates to these details.</p>
+              <p>Keep this email: you need it with your booking code to find or cancel the ticket.</p>
             </div>
           </div>
           <div class="pax-form">
@@ -88,7 +88,7 @@ function renderPassengerScreen() {
             <div class="pax-trust">
               <span>${icon('lock', 13)} Secure checkout</span>
               <span>${icon('qr', 13)} Instant QR e-ticket</span>
-              <span>${icon('shield', 13)} Free cancellation 24h</span>
+              <span>${icon('shield', 13)} Cancel before departure</span>
             </div>
           </div>
         </section>
@@ -153,7 +153,8 @@ function renderPassengerScreen() {
               <div class="sum-seats-h">Seats <span>${count}</span></div>
               <div class="sum-chips">${state.selectedSeats.map(c => `<span class="sum-chip sum-chip--static">${c}</span>`).join('')}</div>
             </div>
-            <div class="sum-line"><span>${formatVND(trip.price)} × ${count} seat${count > 1 ? 's' : ''}</span><b>${formatVND(subtotal)}</b></div>
+            <div class="sum-line"><span>${formatVND(trip.price)} × ${count} seat${count > 1 ? 's' : ''}</span><b>${formatVND(trip.price * count)}</b></div>
+            ${extra ? `<div class="sum-line"><span>Extra legroom × ${extra}</span><b>${formatVND(subtotal - trip.price * count)}</b></div>` : ''}
             ${discount ? `<div class="sum-line pax-disc"><span>${icon('tag', 12)} Promo ${state.appliedPromo}</span><b>− ${formatVND(discount)}</b></div>` : ''}
             <div class="sum-total">
               <span>Subtotal</span>

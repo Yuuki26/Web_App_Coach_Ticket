@@ -92,38 +92,64 @@ function renderStepper(activeStep) {
 function renderAuthModal() {
   if (!state.authModalOpen) return '';
   const isSignup = state.authTab === 'signup';
+  const busy = state.authBusy;
+  const resendBtn = `<button type="button" class="btn btn-outline btn-full" onclick="resendVerification()">Resend verification link</button>`;
+
+  const sent = `
+    <div class="flex flex-col gap-3">
+      <p>We sent a verification link to <b data-no-i18n>${escapeHtml(state.authSentTo)}</b>. Open it to activate your account.</p>
+      ${resendBtn}
+      <button type="button" class="btn btn-primary btn-lg btn-full" onclick="switchAuthTab('login')">Back to log in</button>
+    </div>
+  `;
+
+  const field = (key, type, iconName, placeholder, attrs) => `
+    <div class="input-wrap">
+      <span class="input-icon">${icon(iconName, 15)}</span>
+      <input class="input input-with-icon" type="${type}" ${attrs} placeholder="${placeholder}" value="${escapeHtml(state.authForm[key])}" oninput="state.authForm.${key}=this.value"/>
+    </div>
+  `;
+
+  // Ô mật khẩu kèm nút con mắt để hiện / ẩn
+  const passwordField = (key, placeholder, autocomplete) => `
+    <div class="input-wrap">
+      <span class="input-icon">${icon('lock', 15)}</span>
+      <input class="input input-with-icon auth-password" style="padding-right:44px;" type="${state.authShowPassword ? 'text' : 'password'}" required autocomplete="${autocomplete}" placeholder="${placeholder}" value="${escapeHtml(state.authForm[key])}" oninput="state.authForm.${key}=this.value"/>
+      <button type="button" class="auth-eye" onclick="togglePassword()" aria-pressed="${state.authShowPassword}" aria-label="${state.authShowPassword ? 'Hide password' : 'Show password'}" style="position:absolute;right:6px;width:32px;height:32px;display:flex;align-items:center;justify-content:center;color:var(--muted);">${icon(state.authShowPassword ? 'eyeOff' : 'eye', 17)}</button>
+    </div>
+  `;
+
+  const form = `
+    <form onsubmit="submitAuth(event)" class="flex flex-col gap-3">
+      ${isSignup ? field('name', 'text', 'user', 'Full name (e.g. Minh Anh Nguyen)', 'required maxlength="100" autocomplete="name"') : ''}
+      ${field('email', 'email', 'mail', 'Email address', 'required maxlength="150" autocomplete="email"')}
+      ${isSignup ? field('phone', 'tel', 'phone', 'Phone number (optional)', 'autocomplete="tel"') : ''}
+      ${passwordField('password', 'Password', isSignup ? 'new-password' : 'current-password')}
+      ${isSignup ? passwordField('confirm', 'Confirm password', 'new-password') : ''}
+      ${isSignup ? '<p style="font-size:0.8rem;color:var(--muted);">At least 8 characters with an uppercase letter, a lowercase letter, a number and a symbol.</p>' : ''}
+      ${state.authError ? `<p role="alert" style="font-size:0.85rem;font-weight:600;color:#c0262d;">${escapeHtml(state.authError)}</p>` : ''}
+      ${state.authNeedsVerify ? resendBtn : ''}
+      <button type="submit" class="btn btn-primary btn-lg btn-full mt-2" ${busy ? 'disabled' : ''}>
+        ${busy ? 'Please wait…' : isSignup ? 'Create account' : 'Log in'}
+      </button>
+    </form>
+  `;
+
   return `
     <div class="modal-backdrop" onclick="closeAuthModal()">
       <div class="modal-box" onclick="event.stopPropagation()">
         <div class="flex items-center justify-between mb-4">
-          <h2 style="font-size:1.2rem;font-weight:800;">${isSignup ? 'Create account' : 'Welcome back'}</h2>
-          <button type="button" onclick="closeAuthModal()" style="width:32px;height:32px;border-radius:50%;background:var(--bg);color:var(--muted);display:flex;align-items:center;justify-content:center;">${icon('x', 16)}</button>
+          <h2 style="font-size:1.2rem;font-weight:800;">${state.authSentTo ? 'Check your email' : isSignup ? 'Create account' : 'Welcome back'}</h2>
+          <button type="button" aria-label="Close" onclick="closeAuthModal()" style="width:32px;height:32px;border-radius:50%;background:var(--bg);color:var(--muted);display:flex;align-items:center;justify-content:center;">${icon('x', 16)}</button>
         </div>
 
-        <div class="deck-tabs mb-4" style="display:flex;width:100%;">
-          <button type="button" class="deck-tab ${!isSignup ? 'active' : ''}" style="flex:1;" onclick="state.authTab='login'; render();">Log in</button>
-          <button type="button" class="deck-tab ${isSignup ? 'active' : ''}" style="flex:1;" onclick="state.authTab='signup'; render();">Sign up</button>
-        </div>
-
-        <form onsubmit="submitAuth(event)" class="flex flex-col gap-3">
-          ${isSignup ? `
-            <div class="input-wrap">
-              <span class="input-icon">${icon('user', 15)}</span>
-              <input class="input input-with-icon" type="text" required placeholder="Full name (e.g. Minh Anh Nguyen)" value="${escapeHtml(state.authForm.name)}" oninput="state.authForm.name=this.value"/>
-            </div>
-          ` : ''}
-          <div class="input-wrap">
-            <span class="input-icon">${icon('mail', 15)}</span>
-            <input class="input input-with-icon" type="email" required placeholder="Email address" value="${escapeHtml(state.authForm.email)}" oninput="state.authForm.email=this.value"/>
+        ${state.authSentTo ? sent : `
+          <div class="deck-tabs mb-4" style="display:flex;width:100%;">
+            <button type="button" class="deck-tab ${!isSignup ? 'active' : ''}" style="flex:1;" onclick="switchAuthTab('login')">Log in</button>
+            <button type="button" class="deck-tab ${isSignup ? 'active' : ''}" style="flex:1;" onclick="switchAuthTab('signup')">Sign up</button>
           </div>
-          <div class="input-wrap">
-            <span class="input-icon">${icon('lock', 15)}</span>
-            <input class="input input-with-icon" type="password" required placeholder="Password" value="${escapeHtml(state.authForm.password)}" oninput="state.authForm.password=this.value"/>
-          </div>
-          <button type="submit" class="btn btn-primary btn-lg btn-full mt-2">
-            ${isSignup ? 'Create account' : 'Log in'}
-          </button>
-        </form>
+          ${form}
+        `}
       </div>
     </div>
   `;

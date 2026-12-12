@@ -2,15 +2,15 @@
  * 13. SCREEN 5: PAYMENT
  * ========================================================================= */
 function calcTotals() {
-  const base = state.selectedTrip ? state.selectedTrip.price * state.selectedSeats.length : 0;
-  let discount = 0;
-  if (state.appliedPromo && PROMO_CODES[state.appliedPromo]) {
-    const p = PROMO_CODES[state.appliedPromo];
-    discount = p.type === 'percent' ? Math.round(base * (p.value / 100)) : Math.min(base, p.value);
+  const q = state.quote && state.quote.key === quoteKey() ? state.quote.data : null;
+  if (q) {
+    return { base: Number(q.fare), discount: Number(q.discount), tax: Number(q.tax), total: Number(q.total), ready: true };
   }
-  const after = Math.max(0, base - discount);
-  const tax = Math.round(after * 0.08);
-  return { base, discount, tax, total: after + tax };
+  // Chưa có giá từ backend: ước tính để hiển thị, nút thanh toán vẫn khóa.
+  const price = state.selectedTrip ? state.selectedTrip.price : 0;
+  const base = price * state.selectedSeats.length + legroomSeats() * (state.seatMap ? state.seatMap.surcharge : 0);
+  const tax = Math.round(base * 0.08);
+  return { base, discount: 0, tax, total: base + tax, ready: false };
 }
 
 // ---------- Thẻ minh hoạ: định dạng & cập nhật khi gõ (không render lại) ----------
@@ -58,7 +58,7 @@ function flipCard(back) {
 function renderPaymentScreen() {
   const trip = state.selectedTrip;
   if (!trip) return '';
-  const { base, discount, tax, total } = calcTotals();
+  const { base, discount, tax, total, ready } = calcTotals();
   const count = state.selectedSeats.length;
   const methods = [
     { id: 'card', lbl: 'Credit / Debit card', sub: 'Visa, Mastercard, Napas', ic: 'creditCard', c1: '#4FA3F7', c2: '#123F9E' },
@@ -175,10 +175,10 @@ function renderPaymentScreen() {
         </button>
 
         <div>
-          <button type="button" class="sum-go pay-go" ${!state.agreedTerms || state.isProcessingPayment ? 'disabled' : ''} onclick="processPayment()">
+          <button type="button" class="sum-go pay-go" ${!state.agreedTerms || state.isProcessingPayment || !ready ? 'disabled' : ''} onclick="processPayment()">
             ${state.isProcessingPayment ? `<span class="spinner"></span> Processing payment…` : `${icon('lock', 16)} Pay ${formatVND(total)} securely`}
           </button>
-          <p class="pay-trust">${icon('shield', 12)} 256-bit SSL encryption · PCI DSS compliant</p>
+          <p class="pay-trust">${icon('shield', 12)} Demo payment: no money is taken and card details are not sent anywhere</p>
         </div>
       </div>
 
@@ -203,7 +203,7 @@ function renderPaymentScreen() {
               <div class="sum-seats-h">Seats <span>${count}</span></div>
               <div class="sum-chips">${state.selectedSeats.map(c => `<span class="sum-chip sum-chip--static">${c}</span>`).join('')}</div>
             </div>
-            <div class="sum-line"><span>Base fare × ${count} seat${count > 1 ? 's' : ''}</span><b>${formatVND(base)}</b></div>
+            <div class="sum-line"><span>Fare × ${count} seat${count > 1 ? 's' : ''}</span><b>${formatVND(base)}</b></div>
             ${discount > 0 ? `<div class="sum-line pax-disc"><span>${icon('tag', 12)} Promo ${state.appliedPromo}</span><b>− ${formatVND(discount)}</b></div>` : ''}
             <div class="sum-line"><span>VAT &amp; service fees (8%)</span><b>${formatVND(tax)}</b></div>
             <div class="sum-total"><span>Total</span><b>${formatVND(total)}</b></div>

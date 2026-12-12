@@ -8,7 +8,6 @@ function getFilteredTrips() {
   return state.trips
     .filter(t => state.filterBusTypes.length === 0 || state.filterBusTypes.includes(t.busType))
     .filter(t => t.price <= state.filterMaxPrice)
-    .filter(t => state.filterAmenities.length === 0 || state.filterAmenities.every(a => t.amenities.includes(a)))
     .sort((a, b) => {
       if (state.sortBy === 'cheapest') return a.price - b.price;
       if (state.sortBy === 'rated') return b.rating - a.rating;
@@ -23,7 +22,7 @@ function getPricePercent(val) {
 function renderFiltersHtml() {
   const busTypes = [['Seater', 'users'], ['Sleeper', 'bus'], ['VIP Limousine', 'zap']];
   const pct = getPricePercent(state.filterMaxPrice);
-  const hasActiveFilter = state.filterBusTypes.length > 0 || state.filterAmenities.length > 0 || state.filterMaxPrice < 800000;
+  const hasActiveFilter = state.filterBusTypes.length > 0 || state.filterMaxPrice < 800000;
 
   return `
     <div class="flt-card">
@@ -64,21 +63,6 @@ function renderFiltersHtml() {
         </div>
       </div>
 
-      <div class="flt-sec">
-        <h3 class="flt-h"><span>${icon('sliders', 14)}</span> Amenities</h3>
-        <div class="flex flex-col gap-2">
-          ${Object.keys(AMENITIES).map(k => {
-            const chk = state.filterAmenities.includes(k);
-            return `
-              <div class="check-row flt-check ${chk ? 'on' : ''}" onclick="toggleAmenity('${k}')">
-                <span class="check-box ${chk ? 'checked' : ''}">${chk ? icon('check', 11) : ''}</span>
-                <span class="flex items-center gap-2"><span class="flt-am-ic">${icon(AMENITIES[k].icon, 13)}</span> ${AMENITIES[k].label}</span>
-              </div>
-            `;
-          }).join('')}
-        </div>
-      </div>
-
       <button type="button" class="flt-reset js-reset-filter-btn" style="display:${hasActiveFilter ? 'inline-flex' : 'none'};" onclick="resetFilters()">
         ${icon('x', 13)} Reset filters
       </button>
@@ -89,6 +73,23 @@ function renderFiltersHtml() {
 function renderTripListHtml(list) {
   const typeCls = { 'Seater': 'trip-type--seat', 'Sleeper': 'trip-type--sleep', 'VIP Limousine': 'trip-type--vip' };
 
+  const notice = (ic, title, text, button) => `
+    <div class="trip-empty">
+      <div class="trip-empty-ic">${icon(ic, 30)}</div>
+      <h3>${title}</h3>
+      <p>${text}</p>
+      ${button}
+    </div>
+  `;
+  if (state.searching) return notice('bus', 'Searching for trips…', 'This only takes a moment.', '');
+  if (state.searchError) {
+    return notice('alertCircle', 'Could not load trips', escapeHtml(state.searchError),
+      `<button type="button" class="btn btn-primary" onclick="loadTrips()">Try again</button>`);
+  }
+  if (state.trips.length === 0) {
+    return notice('calendar', 'No trips on this date', 'Tickets are open for the next 14 days. Try another date.',
+      `<button type="button" class="btn btn-primary" onclick="navigate('home')">${icon('search', 14)} Modify search</button>`);
+  }
   if (list.length === 0) {
     return `
       <div class="trip-empty">
@@ -120,7 +121,7 @@ function renderTripListHtml(list) {
               ${tags.length ? `<div class="trip2-flags">${tags.join('')}</div>` : ''}
               <div class="trip2-name truncate">${escapeHtml(t.operator)}</div>
               <div class="trip2-sub">
-                <span class="trip2-rating">★ ${t.rating} <small>(${t.reviews.toLocaleString('en-US')})</small></span>
+                <span class="trip2-rating">★ ${t.rating}</span>
                 <span class="trip-type ${typeCls[t.busType] || ''}">${t.busType}</span>
               </div>
             </div>
@@ -152,9 +153,7 @@ function renderTripListHtml(list) {
         </div>
 
         <div class="trip2-foot">
-          <div class="trip2-ams">
-            ${t.amenities.map(k => AMENITIES[k] ? `<span>${icon(AMENITIES[k].icon, 12)} ${AMENITIES[k].label}</span>` : '').join('')}
-          </div>
+          <div class="trip2-ams"></div>
           <button type="button" class="trip2-more" onclick="toggleTripExpand('${t.id}')">
             ${exp ? 'Less details' : 'More details'} <span class="trip2-more-ic">${icon('chevronDown', 14)}</span>
           </button>
@@ -164,7 +163,7 @@ function renderTripListHtml(list) {
           <div class="trip2-details">
             <div><span class="trip2-d-ic">${icon('mapPin', 15)}</span><div><b>Pickup point</b><p>${escapeHtml(t.pickupStation)}</p></div></div>
             <div><span class="trip2-d-ic trip2-d-ic--end">${icon('mapPin', 15)}</span><div><b>Drop-off point</b><p>${escapeHtml(t.dropStation)}</p></div></div>
-            <div><span class="trip2-d-ic trip2-d-ic--ok">${icon('shield', 15)}</span><div><b>Cancellation policy</b><p>Free cancellation up to 24h before departure. 50% refund within 24h.</p></div></div>
+            <div><span class="trip2-d-ic trip2-d-ic--ok">${icon('shield', 15)}</span><div><b>Cancellation policy</b><p>You can cancel online any time before departure.</p></div></div>
           </div>
         ` : ''}
       </article>
@@ -177,7 +176,7 @@ function onPriceSliderInput(el) {
   state.filterMaxPrice = val;
   const pct = getPricePercent(val);
   const formatted = formatVND(val);
-  const hasActiveFilter = state.filterBusTypes.length > 0 || state.filterAmenities.length > 0 || val < 800000;
+  const hasActiveFilter = state.filterBusTypes.length > 0 || val < 800000;
 
   // Update slider track fill & price labels directly without re-rendering sidebar
   el.style.setProperty('--val', pct + '%');

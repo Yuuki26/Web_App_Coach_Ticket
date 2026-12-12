@@ -6,7 +6,7 @@ const POPULAR_ROUTES = [
     slug: 'dalat',
     from: 'Ho Chi Minh City',
     to: 'Lam Dong (Da Lat)',
-    duration: '6h 30m',
+    duration: '7h 00m',
     fromPrice: 280000,
     tag: 'Most Popular',
     enTitle: 'Da_Lat',
@@ -14,48 +14,15 @@ const POPULAR_ROUTES = [
     altTitle: 'Xuan_Huong_Lake'
   },
   {
-    slug: 'sapa',
-    from: 'Hanoi',
-    to: 'Lao Cai (Sa Pa)',
-    duration: '5h 30m',
-    fromPrice: 320000,
-    tag: 'Hot Deal',
-    enTitle: 'Sa_Pa',
-    viTitle: 'Sa_Pa',
-    altTitle: 'Fansipan'
-  },
-  {
-    slug: 'nhatrang',
+    slug: 'vungtau',
     from: 'Ho Chi Minh City',
-    to: 'Khanh Hoa (Nha Trang)',
-    duration: '7h 45m',
-    fromPrice: 260000,
-    tag: null,
-    enTitle: 'Nha_Trang',
-    viTitle: 'Nha_Trang',
-    altTitle: 'Nha_Trang_Bay'
-  },
-  {
-    slug: 'haiphong',
-    from: 'Hanoi',
-    to: 'Hai Phong',
-    duration: '1h 45m',
-    fromPrice: 120000,
-    tag: null,
-    enTitle: 'Haiphong',
-    viTitle: 'Hải_Phòng',
-    altTitle: 'Hai_Phong'
-  },
-  {
-    slug: 'hue',
-    from: 'Da Nang',
-    to: 'Thua Thien Hue',
-    duration: '2h 15m',
-    fromPrice: 110000,
-    tag: null,
-    enTitle: 'Imperial_City_of_Huế',
-    viTitle: 'Kinh_thành_Huế',
-    altTitle: 'Meridian_Gate'
+    to: 'Ba Ria - Vung Tau',
+    duration: '2h 30m',
+    fromPrice: 160000,
+    tag: 'Hot Deal',
+    enTitle: 'Vung_Tau',
+    viTitle: 'Vũng_Tàu',
+    altTitle: 'Christ_of_Vung_Tau'
   },
   {
     slug: 'cantho',
@@ -67,6 +34,39 @@ const POPULAR_ROUTES = [
     enTitle: 'Can_Tho',
     viTitle: 'Cần_Thơ',
     altTitle: 'Can_Tho_Bridge'
+  },
+  {
+    slug: 'nhatrang',
+    from: 'Ho Chi Minh City',
+    to: 'Khanh Hoa (Nha Trang)',
+    duration: '8h 30m',
+    fromPrice: 290000,
+    tag: null,
+    enTitle: 'Nha_Trang',
+    viTitle: 'Nha_Trang',
+    altTitle: 'Nha_Trang_Bay'
+  },
+  {
+    slug: 'phanthiet',
+    from: 'Ho Chi Minh City',
+    to: 'Binh Thuan (Phan Thiet)',
+    duration: '4h 00m',
+    fromPrice: 190000,
+    tag: null,
+    enTitle: 'Phan_Thiet',
+    viTitle: 'Phan_Thiết',
+    altTitle: 'Mũi_Né'
+  },
+  {
+    slug: 'chaudoc',
+    from: 'Ho Chi Minh City',
+    to: 'An Giang (Chau Doc)',
+    duration: '6h 00m',
+    fromPrice: 220000,
+    tag: null,
+    enTitle: 'Châu_Đốc',
+    viTitle: 'Châu_Đốc',
+    altTitle: 'Sam_Mountain'
   }
 ];
 
@@ -75,46 +75,46 @@ const routeImageCache = {};
 const routeImageLoaded = {};
 const routeFallbackTried = {};
 
+// Mã đang có ở backend (DataSeeder). Số tiền giảm luôn do backend tính.
 const PROMO_CODES = {
-  FIRSTRIDE: { type: 'percent', value: 20, label: '20% off your first booking' },
-  WEEKEND15: { type: 'percent', value: 15, label: '15% off weekend Limousine travel' },
-  DALAT50K:  { type: 'fixed', value: 50000, label: '50,000₫ off Ho Chi Minh City → Da Lat' }
+  FIRSTRIDE: { label: '10% off your first ride' },
+  WEEKEND:   { label: '15% off fares of 300,000₫ or more' }
 };
 
 const DEAL_CARDS = [
   {
     id: 'deal-firstride',
     code: 'FIRSTRIDE',
-    title: '20% off your first booking',
+    title: '10% off your first ride',
     desc: 'New to H Coach Vietnam? Save instantly on any intercity route.',
     bg: '#FF7A1A',
-    c1: '#FFB347', c2: '#FF5E00', big: '20%', bigSub: 'OFF',
+    c1: '#FFB347', c2: '#FF5E00', big: '10%', bigSub: 'OFF',
     claimedPct: 84,
-    endText: 'Only 19 codes left',
+    endText: 'New riders',
     durationMs: ((2 * 60 + 48) * 60 + 19) * 1000,
     expiresAt: Date.now() + (((2 * 60 + 48) * 60 + 19) * 1000)
   },
   {
     id: 'deal-weekend15',
-    code: 'WEEKEND15',
-    title: '15% off weekend Limousine travel',
-    desc: 'Travel Fri–Sun on any VIP Limousine coach nationwide.',
+    code: 'WEEKEND',
+    title: '15% off bigger fares',
+    desc: 'Valid on any trip with a fare of 300,000₫ or more.',
     bg: '#0F4C81',
     c1: '#4FA3F7', c2: '#123F9E', big: '15%', bigSub: 'OFF',
     claimedPct: 76,
-    endText: 'Weekend flash sale',
+    endText: 'Limited offer',
     durationMs: ((5 * 60 + 19) * 60 + 42) * 1000,
     expiresAt: Date.now() + (((5 * 60 + 19) * 60 + 42) * 1000)
   },
   {
     id: 'deal-dalat50k',
-    code: 'DALAT50K',
-    title: '50,000₫ off Ho Chi Minh City → Da Lat',
-    desc: 'Limited seats on our most-traveled highland corridor.',
+    code: 'TET2027',
+    title: '20% off Tết 2027 travel',
+    desc: 'Usable from 20 January to 20 February 2027.',
     bg: '#059669',
-    c1: '#3EE0A8', c2: '#047857', big: '50K', bigSub: '₫ OFF',
+    c1: '#3EE0A8', c2: '#047857', big: '20%', bigSub: 'OFF',
     claimedPct: 91,
-    endText: '12 seats left',
+    endText: 'Tết season',
     durationMs: ((0 * 60 + 44) * 60 + 55) * 1000,
     expiresAt: Date.now() + (((0 * 60 + 44) * 60 + 55) * 1000)
   }

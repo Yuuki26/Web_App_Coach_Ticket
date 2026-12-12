@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>H Coach — verifying your email</title>
+</head>
+<body>
+  <p>Verifying your email…</p>
+  <!-- Link trong email là .../verify-email?token=...; chuyển về trang chính để xác minh -->
+  <script>location.replace(location.pathname.replace(/verify-email.*$/, '') + location.search);</script>
+</body>
+</html>

@@ -42,7 +42,16 @@ function renderMyTripsScreen() {
         `).join('')}
       </div>
 
-      ${items.length === 0 ? `
+      <form onsubmit="findBooking(event)" class="flex gap-3 mb-4" style="flex-wrap:wrap;">
+        <input class="input" style="flex:1;min-width:160px;" required placeholder="Booking code (e.g. HC-12345)" value="${escapeHtml(state.findForm.code)}" oninput="state.findForm.code=this.value"/>
+        <input class="input" style="flex:1;min-width:200px;" type="email" required placeholder="Email used for the booking" value="${escapeHtml(state.findForm.email)}" oninput="state.findForm.email=this.value"/>
+        <button type="submit" class="btn btn-primary">${icon('search', 14)} Find booking</button>
+      </form>
+      ${state.tripsError ? `<p role="alert" class="mb-4" style="color:#c0262d;font-weight:600;">${escapeHtml(state.tripsError)}</p>` : ''}
+
+      ${state.tripsLoading ? `
+        <div class="trip-empty"><div class="trip-empty-ic">${icon('ticket', 30)}</div><h3>Loading your trips…</h3></div>
+      ` : items.length === 0 ? `
         <div class="trip-empty">
           <div class="trip-empty-ic">${icon('ticket', 30)}</div>
           <h3>No ${state.tripsTab} trips</h3>
@@ -108,7 +117,7 @@ function renderMyTripsScreen() {
         <div class="modal-box cmodal" onclick="event.stopPropagation()">
           <span class="cmodal-ic">${icon('alertCircle', 26)}</span>
           <h3>Cancel booking ${state.cancelModalTripId}?</h3>
-          <p>You'll receive a full refund since your trip is more than 24h away. This action cannot be undone.</p>
+          <p>Your seats will be released. This action cannot be undone.</p>
           <div class="cmodal-actions">
             <button type="button" class="pax-back" onclick="state.cancelModalTripId=null; render();">Keep booking</button>
             <button type="button" class="cmodal-yes" onclick="confirmCancelTrip()">Yes, cancel</button>

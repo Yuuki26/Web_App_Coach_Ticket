@@ -39,6 +39,9 @@ document.addEventListener('click', (e) => {
 
 document.addEventListener('DOMContentLoaded', () => {
   render();
+  restoreSession();
+  loadCatalog();
+  verifyEmailFromLink();
   heroCountUp();
   loadDestinationPhotos();
   preloadPartnerLogos();

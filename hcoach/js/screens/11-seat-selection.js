@@ -6,40 +6,51 @@
 function renderSeatScreen() {
   const trip = state.selectedTrip;
   if (!trip) return '';
+  const map = state.seatMap;
+  if (!map) {
+    return `
+      <div class="container" style="padding:60px 16px;">
+        <div class="trip-empty">
+          <div class="trip-empty-ic">${icon(state.seatError ? 'alertCircle' : 'bus', 30)}</div>
+          <h3>${state.seatError ? 'Could not load the seat map' : 'Loading seats…'}</h3>
+          <p>${escapeHtml(state.seatError)}</p>
+          ${state.seatError ? `<button type="button" class="btn btn-primary" onclick="loadSeatMap()">Try again</button>` : ''}
+          <button type="button" class="pax-back" onclick="navigate('search')">${icon('arrowLeft', 15)} Back</button>
+        </div>
+      </div>`;
+  }
   const count = state.selectedSeats.length;
-  const seats = generateSeats(state.activeDeck);
-  const total = trip.price * count;
+  const extra = legroomSeats();
+  const baseFare = trip.price * count;
+  const total = baseFare + extra * map.surcharge;
   const seatWord = (n) => `seat${n > 1 ? 's' : ''}`;
   const lastPicked = state.selectedSeats[state.selectedSeats.length - 1];
-  const deckLabel = trip.hasUpperDeck ? (state.activeDeck === 'lower' ? 'Lower deck' : 'Upper deck') : 'Main cabin';
 
-  const seatBtn = (s) => {
-    const code = `${state.activeDeck === 'upper' ? 'U' : ''}${s.id}`;
+  const seatBtn = (row, col) => {
+    const code = `${row}${col}`;
     const sel = state.selectedSeats.includes(code);
-    if (s.status === 'booked') {
+    if (map.booked.has(code)) {
       return `<button type="button" class="seat2 booked" disabled aria-label="Seat ${code} booked">
         <span class="seat2-ic">${icon('user', 13)}</span>
         <span class="seat-tip">Seat ${code} · Booked</span>
       </button>`;
     }
-    const cls = [sel ? 'selected' : '', s.status === 'legroom' ? 'legroom' : '', sel && code === lastPicked ? 'just' : ''].join(' ');
+    const legroom = row <= map.legroomRows;
+    const cls = [sel ? 'selected' : '', legroom ? 'legroom' : '', sel && code === lastPicked ? 'just' : ''].join(' ');
     return `<button type="button" class="seat2 ${cls}" onclick="toggleSeat('${code}')" aria-pressed="${sel}" aria-label="Seat ${code}">
-      <span class="seat2-lbl">${sel ? icon('check', 14) : s.col}</span>
-      <span class="seat-tip">Seat ${code} · ${formatVND(trip.price)}${s.status === 'legroom' ? ' · Extra legroom' : ''}</span>
+      <span class="seat2-lbl">${sel ? icon('check', 14) : col}</span>
+      <span class="seat-tip">Seat ${code} · ${formatVND(trip.price + (legroom ? map.surcharge : 0))}${legroom ? ' · Extra legroom' : ''}</span>
     </button>`;
   };
 
-  const rowsHtml = Array.from({ length: 11 }, (_, i) => i + 1).map(row => {
-    const rs = seats.filter(s => s.row === row);
-    return `
+  const rowsHtml = Array.from({ length: map.rows }, (_, i) => i + 1).map(row => `
       <div class="bus-row">
         <span class="bus-rownum">${row}</span>
-        <div class="bus-pair">${rs.filter(s => s.col === 'A' || s.col === 'B').map(seatBtn).join('')}</div>
+        <div class="bus-pair">${seatBtn(row, 'A')}${seatBtn(row, 'B')}</div>
         <span class="bus-aisle" aria-hidden="true"></span>
-        <div class="bus-pair">${rs.filter(s => s.col === 'C' || s.col === 'D').map(seatBtn).join('')}</div>
+        <div class="bus-pair">${seatBtn(row, 'C')}${seatBtn(row, 'D')}</div>
       </div>
-    `;
-  }).join('');
+    `).join('');
 
   return `
     <div class="seat-topbar">
@@ -58,12 +69,6 @@ function renderSeatScreen() {
             <h2>Choose your seats</h2>
             <p>Tap to select one or more seats (up to ${MAX_SEATS_PER_BOOKING}). Tap again to remove.</p>
           </div>
-          ${trip.hasUpperDeck ? `
-            <div class="deck2">
-              <button type="button" class="${state.activeDeck === 'lower' ? 'active' : ''}" onclick="state.activeDeck='lower'; render();">Lower deck</button>
-              <button type="button" class="${state.activeDeck === 'upper' ? 'active' : ''}" onclick="state.activeDeck='upper'; render();">Upper deck</button>
-            </div>
-          ` : ''}
         </div>
 
         <div class="seat-legend">
@@ -79,7 +84,7 @@ function renderSeatScreen() {
               <span class="bus-windshield" aria-hidden="true"></span>
               <div class="bus-front-row">
                 <span class="bus-driver"><span class="bus-wheel" aria-hidden="true"></span> Driver</span>
-                <span class="bus-deck">${deckLabel}</span>
+                <span class="bus-deck">Main cabin</span>
                 <span class="bus-door">${icon('arrowRight', 12)} Door</span>
               </div>
             </div>
@@ -124,7 +129,8 @@ function renderSeatScreen() {
             </div>
 
             <div class="sum-line"><span>Fare per seat</span><b>${formatVND(trip.price)}</b></div>
-            ${count ? `<div class="sum-line"><span>${formatVND(trip.price)} × ${count} ${seatWord(count)}</span><b>${formatVND(total)}</b></div>` : ''}
+            ${count ? `<div class="sum-line"><span>${formatVND(trip.price)} × ${count} ${seatWord(count)}</span><b>${formatVND(baseFare)}</b></div>` : ''}
+            ${extra ? `<div class="sum-line"><span>Extra legroom × ${extra}</span><b>${formatVND(extra * map.surcharge)}</b></div>` : ''}
 
             <div class="sum-total">
               <span>Subtotal</span>
@@ -134,7 +140,7 @@ function renderSeatScreen() {
             <button type="button" class="sum-go" ${count < 1 ? 'disabled' : ''} onclick="navigate('passenger')">
               Continue ${icon('arrowRight', 16)}
             </button>
-            <p class="sum-note">${icon('shield', 13)} Free cancellation up to 24h before departure</p>
+            <p class="sum-note">${icon('shield', 13)} Cancel online any time before departure</p>
           </div>
         </div>
       </div>

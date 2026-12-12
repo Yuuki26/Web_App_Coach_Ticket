@@ -32,7 +32,7 @@ function renderConfirmationScreen() {
           ${icon('check', 38)}
         </div>
         <h1>Booking confirmed!</h1>
-        <p>Your e-ticket has been sent to <b>${escapeHtml(b.email)}</b></p>
+        <p>Keep your booking ID. You need it with this email to find or cancel the ticket: <b>${escapeHtml(b.email)}</b></p>
         <button type="button" class="cf-id" onclick="copyText('${b.id}'); showToast('Booking ID ${b.id} copied!', 'success')" title="Copy booking ID">
           <small>Booking ID</small> ${b.id} ${icon('copy', 13)}
         </button>

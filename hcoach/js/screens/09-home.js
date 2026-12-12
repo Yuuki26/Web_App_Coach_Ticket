@@ -6,7 +6,7 @@ function renderHomeScreen() {
   const features = [
     { ic: 'ticket', title: 'Instant e-ticket', desc: 'Book and receive your QR ticket in seconds. No printing needed — just show your phone.', c1: '#FFA24C', c2: '#FF6A00', chip: 'QR in seconds' },
     { ic: 'shield', title: 'Verified operators', desc: 'Every Vietnamese coach partner is vetted for safety, licensing, and real rider reviews.', c1: '#4F9BEA', c2: '#0F4C81', chip: 'Safety vetted' },
-    { ic: 'clock', title: 'Free cancellation', desc: 'Cancel up to 24 hours before departure for a full refund, no questions asked.', c1: '#34D399', c2: '#047857', chip: 'Full refund' },
+    { ic: 'clock', title: 'Easy cancellation', desc: 'Cancel online any time before your coach departs.', c1: '#34D399', c2: '#047857', chip: 'Online' },
     { ic: 'headphones', title: '24/7 support', desc: 'Our bilingual support team is online around the clock for every step of your trip.', c1: '#A78BFA', c2: '#5B4FE0', chip: 'Online 24/7' }
   ];
   // Ngôi sao lấp lánh 4 cánh
@@ -14,7 +14,7 @@ function renderHomeScreen() {
   const whyPhase = (-(performance.now() / 1000)).toFixed(3) + 's';
 
   const steps = [
-    { ic: 'search', title: 'Search your trip', desc: 'Enter your Vietnam route across 63 provinces, departure date, and passenger count.', c1: '#4FA3F7', c2: '#123F9E' },
+    { ic: 'search', title: 'Search your trip', desc: 'Pick your route from Ho Chi Minh City, departure date, and passenger count.', c1: '#4FA3F7', c2: '#123F9E' },
     { ic: 'users', title: 'Choose your seat', desc: 'Pick your preferred berth or recliner on the interactive lower or upper deck seat map.', c1: '#FFB347', c2: '#FF5E00' },
     { ic: 'checkCircle', title: 'Pay and go', desc: 'Pay securely via Card, MoMo, ZaloPay, VietQR, or Apple/Google Pay for an instant QR ticket.', c1: '#3EE0A8', c2: '#047857', chips: ['Card', 'MoMo', 'ZaloPay', 'VietQR'] }
   ];
@@ -56,7 +56,7 @@ function renderHomeScreen() {
             Book your Vietnam coach <br/>ticket in <span class="hero-highlight">60 seconds<svg class="hero-swoosh" viewBox="0 0 300 20" preserveAspectRatio="none" aria-hidden="true"><path d="M4 14 C 70 4, 160 2, 296 10" pathLength="1"/></svg></span>
           </h1>
           <p class="hero-desc">
-            Fast, affordable intercity travel across all 63 provinces on verified, premium Vietnamese coach & limousine operators. Instant QR e-tickets, flexible cancellation.
+            Fast, affordable intercity travel between Ho Chi Minh City and 12 destinations on verified, premium Vietnamese coach & limousine operators. Instant QR e-tickets, flexible cancellation.
           </p>
           <div class="hero-stats">
             <div class="hero-stat">

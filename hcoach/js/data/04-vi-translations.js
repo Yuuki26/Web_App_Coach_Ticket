@@ -23,6 +23,7 @@ const VI_CITIES = {
   'Thanh Hoa': 'Thanh Hóa', 'Thua Thien Hue': 'Thừa Thiên Huế', 'Tien Giang': 'Tiền Giang', 'Tra Vinh': 'Trà Vinh', 'Tuyen Quang': 'Tuyên Quang',
   'Vinh Long': 'Vĩnh Long', 'Vinh Phuc': 'Vĩnh Phúc', 'Yen Bai': 'Yên Bái',
   // dạng rút gọn xuất hiện trên ô chọn nhanh, thẻ vé, bài blog…
+  'Binh Thuan (Phan Thiet)': 'Bình Thuận (Phan Thiết)', 'An Giang (Chau Doc)': 'An Giang (Châu Đốc)', 'Kien Giang (Rach Gia)': 'Kiên Giang (Rạch Giá)',
   'Lao Cai': 'Lào Cai', 'Khanh Hoa': 'Khánh Hòa', 'HCMC': 'TP.HCM', 'Sa Pa': 'Sa Pa', 'Nha Trang': 'Nha Trang', 'Da Lat': 'Đà Lạt',
   'Hue': 'Huế', 'Ha Long Bay': 'Vịnh Hạ Long', 'Saigon': 'Sài Gòn', 'Lam Dong': 'Lâm Đồng'
 };
@@ -384,6 +385,30 @@ const VI_DICT = {
   'Switched to English.': 'Đã chuyển sang tiếng Anh.',
 
   /* ----- Cửa sổ chọn ngôn ngữ ----- */
+  'Confirm password': 'Nhập lại mật khẩu', 'Show password': 'Hiện mật khẩu', 'Hide password': 'Ẩn mật khẩu',
+  'Passwords do not match.': 'Mật khẩu nhập lại không khớp.',
+  'All destinations': 'Tất cả điểm đến', 'Places we travel to': 'Những nơi chúng tôi đến', 'We do not run this route yet.': 'Chúng tôi chưa chạy tuyến này.',
+  'Searching for trips…': 'Đang tìm chuyến…', 'This only takes a moment.': 'Chỉ mất một chút.', 'Could not load trips': 'Không tải được chuyến', 'Try again': 'Thử lại',
+  'No trips on this date': 'Không có chuyến vào ngày này', 'Tickets are open for the next 14 days. Try another date.': 'Vé mở bán trong 14 ngày tới. Hãy thử ngày khác.',
+  'Loading seats…': 'Đang tải sơ đồ ghế…', 'Could not load the seat map': 'Không tải được sơ đồ ghế', 'Loading your trips…': 'Đang tải vé của bạn…',
+  'You can cancel online any time before departure.': 'Bạn có thể hủy trực tuyến bất cứ lúc nào trước giờ khởi hành.', 'Cancel online any time before departure': 'Hủy trực tuyến trước giờ khởi hành', 'Cancel before departure': 'Hủy trước giờ chạy',
+  'Keep this email: you need it with your booking code to find or cancel the ticket.': 'Hãy giữ email này: cần cùng mã đặt vé để tra cứu hoặc hủy vé.',
+  'Keep your booking ID. You need it with this email to find or cancel the ticket:': 'Hãy giữ mã đặt vé. Cần cùng email này để tra cứu hoặc hủy vé:',
+  'Demo payment: no money is taken and card details are not sent anywhere': 'Thanh toán mô phỏng: không trừ tiền và không gửi thông tin thẻ đi đâu',
+  'Please enter the cardholder name.': 'Vui lòng nhập tên chủ thẻ.', 'Please enter a 16-digit card number.': 'Vui lòng nhập số thẻ 16 chữ số.', 'Please enter a valid expiry date.': 'Vui lòng nhập ngày hết hạn hợp lệ.', 'Please enter the CVV.': 'Vui lòng nhập mã CVV.',
+  'Booking code (e.g. HC-12345)': 'Mã đặt vé (vd: HC-12345)', 'Email used for the booking': 'Email đã dùng để đặt', 'Find booking': 'Tra cứu vé',
+  'Your seats will be released. This action cannot be undone.': 'Ghế sẽ được trả lại. Không thể hoàn tác.', 'Discount applied': 'Đã áp dụng giảm giá',
+  '10% off your first ride': 'Giảm 10% chuyến đầu tiên', '15% off fares of 300,000₫ or more': 'Giảm 15% cho vé từ 300.000₫', '15% off bigger fares': 'Giảm 15% cho vé lớn',
+  'Valid on any trip with a fare of 300,000₫ or more.': 'Áp dụng cho chuyến có giá vé từ 300.000₫.', '20% off Tết 2027 travel': 'Giảm 20% dịp Tết 2027', 'Usable from 20 January to 20 February 2027.': 'Dùng từ 20/1 đến 20/2/2027.',
+  'New riders': 'Khách mới', 'Limited offer': 'Ưu đãi có hạn', 'Tết season': 'Mùa Tết', 'Easy cancellation': 'Hủy vé dễ dàng', 'Cancel online any time before your coach departs.': 'Hủy trực tuyến bất cứ lúc nào trước khi xe chạy.', 'Online': 'Trực tuyến',
+  'Please wait…': 'Vui lòng đợi…', 'Phone number (optional)': 'Số điện thoại (không bắt buộc)',
+  'At least 8 characters with an uppercase letter, a lowercase letter, a number and a symbol.': 'Ít nhất 8 ký tự, gồm chữ hoa, chữ thường, số và ký hiệu.',
+  'Check your email': 'Kiểm tra email của bạn', 'We sent a verification link to': 'Chúng tôi đã gửi liên kết xác minh tới', '. Open it to activate your account.': '. Hãy mở liên kết để kích hoạt tài khoản.',
+  'Resend verification link': 'Gửi lại liên kết xác minh', 'Back to log in': 'Quay lại đăng nhập',
+  'A new verification link has been sent.': 'Đã gửi liên kết xác minh mới.', 'Email verified. You can now log in.': 'Đã xác minh email. Bạn có thể đăng nhập.',
+  'Wrong email or password': 'Sai email hoặc mật khẩu', 'An account with this email already exists': 'Email này đã được đăng ký',
+  'Please verify your email first. Check your inbox for the link': 'Vui lòng xác minh email trước. Hãy kiểm tra hộp thư.',
+  'Cannot reach the server. Please try again in a moment.': 'Không kết nối được máy chủ. Vui lòng thử lại.',
   'Language': 'Ngôn ngữ', 'Choose your language': 'Chọn ngôn ngữ', 'The whole site will switch instantly. You can change it again any time.': 'Toàn bộ trang sẽ chuyển ngay lập tức. Bạn có thể đổi lại bất cứ lúc nào.',
   'Prices stay in VND (₫)': 'Giá vẫn hiển thị bằng VND (₫)', 'Close': 'Đóng'
 };

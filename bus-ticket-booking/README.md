@@ -112,7 +112,8 @@ Full, always-current reference: `/swagger-ui.html`. 🔓 = no login needed, 🔒
 | PUT 🔒 | `/api/v1/users/me/password` | `{currentPassword, newPassword}` → logs out every device |
 
 Passwords: 8–72 characters with upper- and lower-case letters, a number and a symbol.
-Until real email is added, the verification link is written to the application log (`[dev mail]`).
+The verification link is emailed when `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME` and `MAIL_PASSWORD`
+are set (see `.env.example`). Without them it is written to the application log (`[dev mail]`).
 
 ### Trips and bookings
 
